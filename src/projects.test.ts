@@ -10,6 +10,7 @@ import { PROJECT_ACCENTS, PROJECTS, projectDescription } from './projects.ts';
 const IDS: ProjectId[] = [
   'ui',
   'icons',
+  'charts',
   'config',
   'cli',
   'mcp',
