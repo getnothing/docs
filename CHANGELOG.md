@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.2.6
+
+### Patch Changes
+
+- d618d05: Sites move to getnothing.dev: the project switcher and org landing link `https://<project>.getnothing.dev/` (the landing at `https://getnothing.dev/`), `siteUrl` defaults to the project's own origin, and the footer links `https://docs.getnothing.dev/`.
+
 ## 0.2.5
 
 ### Patch Changes
