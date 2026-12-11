@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.2.1
+
+### Patch Changes
+
+- ed2c3a2: Link the styles of page and demo modules in the prerendered HTML so they paint before hydration, shorten a long title in the phone header instead of overflowing, and give the monorepo its own colour.
+
 ## 0.2.0
 
 ### Minor Changes
