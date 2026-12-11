@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import { readableOn } from '../color.ts';
-import { PROJECT_ACCENTS } from '../projects.ts';
+import { PROJECT_ACCENTS, projectOrigin } from '../projects.ts';
 import { normalizeBase } from '../url.ts';
 import type { DocsConfig, ResolvedConfig } from './types.ts';
 
@@ -79,6 +79,6 @@ export async function resolveConfig(
     static: (config.static ?? []).map((entry) => ({ from: resolve(root, entry.from), to: entry.to })),
     llms: config.llms ?? true,
     editBranch: config.editBranch ?? 'main',
-    siteUrl: (config.siteUrl ?? 'https://getnothing.github.io').replace(/\/+$/, ''),
+    siteUrl: (config.siteUrl ?? projectOrigin(config.project)).replace(/\/+$/, ''),
   };
 }

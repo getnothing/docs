@@ -222,7 +222,7 @@ describe('home', () => {
     expect(start).toHaveClass('nt-button');
     expect(screen.getByRole('link', { name: 'Storybook' })).toHaveAttribute(
       'href',
-      'https://getnothing.github.io/storybook/',
+      'https://storybook.getnothing.dev/',
     );
     expect(screen.getByRole('heading', { name: 'Accessible' })).toBeInTheDocument();
   });
@@ -324,7 +324,7 @@ describe('home', () => {
       expect(card).not.toHaveTextContent('development');
       expect(within(card as HTMLElement).getByRole('link', { name })).toHaveAttribute(
         'href',
-        `https://getnothing.github.io/${name === 'nothing docs' ? 'docs' : 'website'}/`,
+        name === 'nothing docs' ? 'https://docs.getnothing.dev/' : 'https://getnothing.dev/',
       );
     }
   });

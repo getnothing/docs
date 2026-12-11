@@ -30,7 +30,7 @@ itself, so each home can run a live demo of its library instead of a picture of 
 ## Operating Context
 
 - Built inside the getnothing monorepo by the reusable `package-pages.yml` workflow, served from
-  `getnothing.github.io/<project>/`, rebuilt on push (the org landing daily).
+  `<project>.getnothing.dev` (the org landing at `getnothing.dev`), rebuilt on push (the org landing daily).
 - Projects today: ui (components, themes, registry, Storybook), icons (1,512 icons in six styles, catalog), cli
   (`nothing init/add/diff/theme`), mcp (11 read-only tools for agents), config (TypeScript/oxlint/oxfmt presets and
   reusable workflows), docs itself, storybook (front door) and website (org landing).

@@ -17,6 +17,17 @@ export interface Project {
   path: string | null;
 }
 
+/** The domain every getnothing site is served under. */
+export const DOMAIN = 'getnothing.dev';
+
+/**
+ * A project's site origin, without a trailing slash: the org landing (`website`) at the apex, every other project on
+ * its own subdomain (`https://ui.getnothing.dev`).
+ */
+export function projectOrigin(id: ProjectId): string {
+  return id === 'website' ? `https://${DOMAIN}` : `https://${id}.${DOMAIN}`;
+}
+
 const project = (
   id: ProjectId,
   name: string,
@@ -31,7 +42,7 @@ const project = (
   group,
   description,
   status,
-  site: hasSite ? `https://getnothing.github.io/${id}/` : null,
+  site: hasSite ? `${projectOrigin(id)}/` : null,
   repo: `https://github.com/getnothing/${id}`,
   path,
 });

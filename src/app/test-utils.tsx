@@ -19,7 +19,7 @@ export function siteData(overrides: Partial<SiteData['config']> = {}): SiteData 
         install: 'pnpm add @getnothing/ui',
         actions: [
           { label: 'Get started', href: '/getting-started/', variant: 'primary' },
-          { label: 'Storybook', href: 'https://getnothing.github.io/storybook/', variant: 'secondary' },
+          { label: 'Storybook', href: 'https://storybook.getnothing.dev/', variant: 'secondary' },
         ],
         features: [{ title: 'Accessible', description: 'APG patterns.', icon: 'wheelchair' }],
       },
@@ -29,7 +29,7 @@ export function siteData(overrides: Partial<SiteData['config']> = {}): SiteData 
       static: [],
       llms: true,
       editBranch: 'main',
-      siteUrl: 'https://getnothing.github.io',
+      siteUrl: 'https://ui.getnothing.dev',
       ...overrides,
     },
     sidebar: [
