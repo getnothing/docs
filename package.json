@@ -38,7 +38,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').cpSync('src/styles', 'dist/styles', { recursive: true })\"",
     "check-types": "tsc -p tsconfig.json",
     "test": "vitest run",
     "lint": "oxlint",
@@ -52,6 +52,7 @@
     "@mdx-js/mdx": "^3.1.1",
     "@mdx-js/rollup": "^3.1.1",
     "@shikijs/rehype": "^4.6.1",
+    "@vitejs/plugin-react": "^6.3.1",
     "estree-util-value-to-estree": "^3.5.0",
     "github-slugger": "^2.0.0",
     "hast-util-from-html": "^2.1.0",
@@ -69,6 +70,7 @@
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
     "vfile": "^6.0.3",
+    "vite": "^8.4.2",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

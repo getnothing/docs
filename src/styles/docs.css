@@ -28,14 +28,15 @@
     flex-direction: column;
   }
 
-  :where(.nd-app) a {
+  /* Plain links only: ui components (buttons rendered as links) keep their own colours and focus rings. */
+  :where(.nd-app a:not([class*='nt-'])) {
     color: var(--nt-primary-text);
     text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
   }
 
-  :where(.nd-app) a:focus-visible,
-  :where(.nd-app) button:focus-visible,
+  :where(.nd-app a:not([class*='nt-'])):focus-visible,
+  .nd-sidebar-toggle:focus-visible,
   .nd-main:focus-visible {
     outline: var(--nt-focus-ring-width) solid var(--nt-focus-ring-color);
     outline-offset: var(--nt-focus-ring-offset);
@@ -295,6 +296,12 @@
 
   .nd-sidebar-group > .nd-sidebar-link {
     flex: 1;
+    color: var(--nt-text) !important;
+    font-weight: var(--nt-weight-semibold);
+  }
+
+  .nd-sidebar-group > .nd-sidebar-link[aria-current='page'] {
+    color: var(--nt-primary-text) !important;
   }
 
   .nd-sidebar-toggle {
@@ -577,8 +584,7 @@
   }
 
   .nd-code:hover .nd-code-copy,
-  .nd-code-copy:focus-visible,
-  .nd-code-copy[data-state] {
+  .nd-code:focus-within .nd-code-copy {
     opacity: 1;
   }
 

@@ -1,0 +1,38 @@
+---
+description: Install the package and write a first page.
+order: 1
+---
+
+# Getting started
+
+Welcome to the fixture. This page is <Badge tone="success">ready</Badge> without any import.
+
+> [!TIP]
+> Pages are prerendered: this tip is in the HTML.
+
+## Install
+
+<PackageManagerTabs command="add" args="@getnothing/docs" dev />
+
+## Configure
+
+Create `docs.config.ts` at the root, then follow [the setup guide](./guides/setup.md).
+
+```ts
+import { defineConfig } from '@getnothing/docs';
+
+export default defineConfig({ project: 'docs', title: 'Docs', tagline: 'Hi', repo: 'getnothing/docs' });
+```
+
+### Next steps
+
+<Steps>
+### Write
+
+Add Markdown files under `docs/`.
+
+### Build
+
+Run `nothing-docs build`.
+
+</Steps>

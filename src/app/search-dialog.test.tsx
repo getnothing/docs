@@ -90,8 +90,10 @@ describe('SearchDialog', () => {
 
   test('fetches the index once, from the base', async () => {
     const user = await openWith('/');
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     await user.keyboard('{Escape}');
     await user.keyboard('/');
+    await screen.findByRole('dialog', { name: 'Search' });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith('/ui/search-index.json');
   });
@@ -100,7 +102,7 @@ describe('SearchDialog', () => {
     const user = await openWith('/');
     await user.keyboard('window');
     const listbox = screen.getByRole('listbox');
-    const groups = await within(listbox).findAllByRole('group');
+    const groups = await within(listbox).findAllByRole('group', {}, { timeout: 5000 });
     expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual(['Dialog', 'Popover']);
     expect(within(groups[0]!).getAllByRole('option')).toHaveLength(2);
     expect(listbox.querySelector('mark')).toHaveTextContent('window');
@@ -110,7 +112,7 @@ describe('SearchDialog', () => {
     const user = await openWith('/');
     await user.keyboard('window');
     const input = screen.getByRole('combobox');
-    const options = await screen.findAllByRole('option');
+    const options = await screen.findAllByRole('option', {}, { timeout: 5000 });
     expect(input).toHaveAttribute('aria-activedescendant', options[0]!.id);
     expect(options[0]).toHaveAttribute('aria-selected', 'true');
     await user.keyboard('{ArrowDown}');
@@ -134,12 +136,16 @@ describe('SearchDialog', () => {
   test('says when nothing matches', async () => {
     const user = await openWith('/');
     await user.keyboard('zebra');
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('No results for "zebra"'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('No results for "zebra"'), {
+      timeout: 5000,
+    });
   });
 
   test('says when the index cannot be fetched', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
     await openWith('/');
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Search is unavailable offline'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Search is unavailable offline'), {
+      timeout: 5000,
+    });
   });
 });

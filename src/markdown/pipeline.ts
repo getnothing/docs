@@ -10,6 +10,7 @@ import { remarkAdmonitions } from './admonitions.ts';
 import { rehypeHeadings } from './headings.ts';
 import { remarkImages } from './images.ts';
 import { remarkLinks } from './links.ts';
+import { remarkTitle } from './title.ts';
 
 /** Shiki with a light and a dark theme as CSS variables (`--shiki-light`, `--shiki-dark`), no inline default colour. */
 export function shikiPlugin(): Pluggable {
@@ -31,6 +32,7 @@ export function mdxOptions(config: ResolvedConfig, routesByFile: Map<string, str
       remarkGfm,
       remarkFrontmatter,
       [remarkMdxFrontmatter, { name: 'frontmatter' }],
+      remarkTitle,
       remarkAdmonitions,
       [
         remarkLinks,
