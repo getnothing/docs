@@ -1,8 +1,10 @@
 import type { IconName } from '@getnothing/icons/dynamic';
 
+import type { SeoOverrides } from '../content/frontmatter.ts';
 import type { Locale } from '../i18n/locales.ts';
 
 export type { Locale } from '../i18n/locales.ts';
+export type { SeoOverrides };
 
 export type ProjectId =
   | 'ui'
@@ -96,6 +98,23 @@ export interface GeneratedPage {
    * locale's page on the same `route`, served under that locale's prefix.
    */
   locale?: Locale;
+  /** `<title>` and meta description for search results and link previews, when they differ from the page's. */
+  seo?: SeoOverrides;
+}
+
+/** How the site appears in search results and link previews. */
+export interface SeoConfig {
+  /**
+   * The home's `<title>`, 60 characters at most: `'<title> — <short claim>'`. Default: `'<title> — <tagline>'` when
+   * it fits, else the title alone.
+   */
+  title?: string;
+  /** The home's meta description, 70 to 160 characters (default: the tagline). */
+  description?: string;
+  /** Render an Open Graph image for every page at build time (default `true`). */
+  images?: boolean;
+  /** An SVG favicon, path from the root (default: the getnothing mark on the project's faceplate). */
+  favicon?: string;
 }
 
 /** What `pages()` receives. */
@@ -123,6 +142,8 @@ export interface SiteTranslation {
   nav?: NavLink[];
   /** Replace the home's lists of the same name; `features` must keep their order, the demo's parts follow it. */
   home?: Pick<HomeConfig, 'actions' | 'features' | 'specs'>;
+  /** The home's `<title>` and meta description in this language (`seo.title`, `seo.description`). */
+  seo?: Pick<SeoConfig, 'title' | 'description'>;
 }
 
 export interface DocsConfig {
@@ -168,6 +189,8 @@ export interface DocsConfig {
   defaultLocale?: Locale;
   /** The config's text (title, tagline, nav, home) in the other languages. */
   translations?: Partial<Record<Locale, SiteTranslation>>;
+  /** Titles, descriptions, link previews and favicon. */
+  seo?: SeoConfig;
 }
 
 export interface ResolvedConfig {
@@ -201,4 +224,6 @@ export interface ResolvedConfig {
   locales: Locale[];
   defaultLocale: Locale;
   translations: Partial<Record<Locale, SiteTranslation>>;
+  /** `favicon` is absolute, or `null` for the generated mark. */
+  seo: { title: string | null; description: string | null; images: boolean; favicon: string | null };
 }

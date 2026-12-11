@@ -5,7 +5,16 @@ import { dirname, join } from 'node:path';
 import { resolveConfig } from '../config/resolve.ts';
 import type { DocsConfig } from '../config/types.ts';
 import { collectPages } from '../content/routes.ts';
-import { llmsFile, llmsTxt, routeFile, searchIndexFile, sitemap, sitemapEntries } from './files.ts';
+import {
+  llmsFile,
+  llmsTxt,
+  robotsTxt,
+  routeFile,
+  searchIndexFile,
+  sitemap,
+  sitemapEntries,
+  webManifest,
+} from './files.ts';
 
 async function site(files: Record<string, string>, extra: Partial<DocsConfig> = {}) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'nothing-docs-files-')));
@@ -116,5 +125,48 @@ describe('searchIndexFile', () => {
       'fr/search-index.json',
       'es/search-index.json',
     ]);
+  });
+});
+
+describe('sitemap dates', () => {
+  test('lists absolute URLs, with the last commit date when known', () => {
+    const xml = sitemap('https://ui.getnothing.dev/', '/', [
+      { route: '/', updated: null },
+      { route: '/a/', updated: '2026-12-01T10:00:00+01:00' },
+    ]);
+    expect(xml).toContain('<url><loc>https://ui.getnothing.dev/</loc></url>');
+    expect(xml).toContain(
+      '<url><loc>https://ui.getnothing.dev/a/</loc><lastmod>2026-12-01T10:00:00+01:00</lastmod></url>',
+    );
+  });
+});
+
+describe('robotsTxt', () => {
+  test('allows every crawler and names the sitemap', () => {
+    expect(robotsTxt('https://ui.getnothing.dev/sitemap.xml')).toBe(
+      'User-agent: *\nAllow: /\n\nSitemap: https://ui.getnothing.dev/sitemap.xml\n',
+    );
+  });
+});
+
+describe('webManifest', () => {
+  test('names the site and its icons under the base', () => {
+    const manifest: unknown = JSON.parse(
+      webManifest({ title: 'nothing ui', tagline: 'Components.', base: '/ui/', accent: '#2f4bd8' }, '#e9ebea'),
+    );
+    expect(manifest).toEqual({
+      name: 'nothing ui',
+      short_name: 'nothing ui',
+      description: 'Components.',
+      start_url: '/ui/',
+      scope: '/ui/',
+      display: 'browser',
+      background_color: '#e9ebea',
+      theme_color: '#2f4bd8',
+      icons: [
+        { src: '/ui/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/ui/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+    });
   });
 });

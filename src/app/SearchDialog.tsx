@@ -42,8 +42,8 @@ function highlight(hit: SearchHit): ReactNode[] {
 }
 
 /**
- * The search button and dialog: ⌘K, Ctrl+K or `/` open it; the index loads on first open. `index` is the path of the
- * page's locale's index under the base.
+ * The search button and dialog: ⌘K, Ctrl+K, `/` or a `?q=` query open it; the index loads on first open. `index` is the
+ * path of the page's locale's index under the base.
  */
 export function SearchDialog({ base, index: indexPath = 'search-index.json' }: { base: string; index?: string }) {
   const { messages, formatNumber } = useI18n();
@@ -73,6 +73,19 @@ export function SearchDialog({ base, index: indexPath = 'search-index.json' }: {
     if (next) load();
     setOpen(next);
   };
+
+  // `?q=` opens the search with that query: the address search engines link to (the home's SearchAction).
+  const [initial] = useState(() =>
+    typeof window === 'undefined' ? '' : (new URLSearchParams(window.location.search).get('q')?.trim() ?? ''),
+  );
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || initial === '') return;
+    opened.current = true;
+    setQuery(initial);
+    show(true);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once, with the query the page was opened with
+  }, [initial]);
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {

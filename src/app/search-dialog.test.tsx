@@ -148,4 +148,16 @@ describe('SearchDialog', () => {
       timeout: 5000,
     });
   });
+
+  test('a ?q= query opens the search with its results', async () => {
+    window.history.replaceState(null, '', '/ui/?q=focus');
+    try {
+      render(<SearchDialog base="/ui/" />);
+      const dialog = await screen.findByRole('dialog', { name: 'Search' });
+      expect(within(dialog).getByRole('combobox')).toHaveValue('focus');
+      await waitFor(() => expect(within(dialog).getByRole('status')).toHaveTextContent('1 result'), { timeout: 5000 });
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
 });

@@ -17,6 +17,9 @@ description: One CSS file of custom properties.
 order: 2
 sidebar_label: Themes
 hidden: false
+seo:
+  title: Theming nothing ui with CSS custom properties
+  description: Change every colour, radius and font of nothing ui from one CSS file of custom properties.
 ---
 ```
 
@@ -26,16 +29,24 @@ hidden: false
 | `description`   | Affichée sous le titre, dans les résultats de recherche, `llms.txt` et `<meta>`.                |
 | `order`         | La position dans la barre latérale ; les pages qui n’en ont pas viennent en dernier, par titre. |
 | `sidebar_label` | Un libellé plus court pour la barre latérale.                                                   |
-| `hidden`        | Exclue de la barre latérale, du sitemap, de `llms.txt` et de l’index de recherche.              |
+| `hidden`        | Exclue de la barre latérale, du sitemap, de `llms.txt` et de l’index de recherche ; `noindex`.  |
+| `seo`           | `title` et `description` pour les résultats de recherche et les aperçus de lien seulement.      |
 
-Le `# heading` en tête de page est le titre : la mise en page l’affiche, il n’est donc pas rendu deux fois.
+Le `# heading` en tête de page est le titre : la mise en page l’affiche, il n’est donc pas rendu deux fois. Gardez-le
+seul `#` de la page, et ne sautez pas de niveau en dessous : sinon le build vous avertit.
+
+Les moteurs de recherche affichent environ 160 caractères d’une description : écrivez-en une de 70 à 160 pour chaque
+page, différente sur chacune. Sans elle, le premier paragraphe de la page est utilisé, et le build signale une
+description absente, courte ou répétée, et un titre de plus de 60 caractères.
 
 ## Liens et images
 
 Liez les autres pages par leur fichier, comme sur GitHub : `[Theming](./theming.md)` devient `/theming/` une fois le site
 généré (derrière le chemin de base, s’il y en a un), ancres comprises. Un lien vers un fichier du dépôt qui n’est pas une
 page, comme `../src/button.tsx`, l’ouvre sur GitHub. Les images placées à côté de la page sont intégrées au bundle :
-`![Diagram](./diagram.png)`.
+`![Diagram](./diagram.png)`, avec leur largeur et leur hauteur lues dans le fichier pour que la page ne saute pas
+pendant leur chargement. Toutes les images se chargent à la demande. Donnez à chacune un texte alternatif qui dit ce
+qu’elle montre ; le build signale une image sans `alt` et un lien nommé « here » ou « read more ».
 
 ## Code
 

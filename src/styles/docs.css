@@ -1,6 +1,36 @@
 /* nothing docs: the site shell. Semantic tokens from @getnothing/ui only; never raw colours. */
 
+/*
+ * Metric-matched stand-ins for Recursive while it loads (font-display: swap): a local Arial (or its metric twins
+ * Arimo and Liberation Sans) and Courier New (Cousine, Liberation Mono), scaled to Recursive's average advance at
+ * weight 400 and given its ascent and descent, so the swap moves no line (no layout shift).
+ */
+@font-face {
+  font-family: 'Recursive Fallback';
+  src: local('Arial'), local('ArialMT'), local('Arimo'), local('Liberation Sans');
+  size-adjust: 115.36%;
+  ascent-override: 82.35%;
+  descent-override: 21.67%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Recursive Mono Fallback';
+  src: local('Courier New'), local('CourierNewPSMT'), local('Cousine'), local('Liberation Mono');
+  size-adjust: 99.98%;
+  ascent-override: 95.02%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
 @layer nothing.docs {
+  /* The site theme's stacks with the stand-ins right after Recursive. */
+  [data-nt-theme='site'] {
+    --nt-font-family: 'Recursive Variable', 'Recursive Fallback', ui-sans-serif, system-ui, sans-serif;
+    --nt-font-family-display: 'Recursive Variable', 'Recursive Fallback', ui-sans-serif, system-ui, sans-serif;
+    --nt-font-family-mono: 'Recursive Variable', 'Recursive Mono Fallback', ui-monospace, monospace;
+  }
+
   :root {
     --nd-header-height: 3.5rem;
     --nd-sidebar-width: 15.5rem;

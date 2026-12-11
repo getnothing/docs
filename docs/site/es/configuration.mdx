@@ -253,10 +253,10 @@ la organización), así que su ruta base es `/`.
     },
     {
       name: 'translations',
-      type: 'Record<locale, { title; tagline; nav; home }>',
+      type: 'Record<locale, { title; tagline; nav; home; seo }>',
       default: '{}',
       description:
-        'El texto propio de la configuración en otro idioma. El inicio de un idioma cuenta como traducido en cuanto tiene una entrada.',
+        'El texto propio de la configuración en otro idioma, incluidos `seo.title` y `seo.description` de su inicio. El inicio de un idioma cuenta como traducido en cuanto tiene una entrada.',
     },
   ]}
 />
@@ -269,6 +269,10 @@ export default defineConfig({
     fr: {
       tagline: 'Des composants React accessibles.',
       home: { actions: [{ label: 'Bien démarrer', href: '/getting-started/' }] },
+      seo: {
+        title: 'nothing ui — composants React accessibles',
+        description: 'Des composants React accessibles, au clavier et au lecteur d’écran, à thème par variables CSS.',
+      },
     },
   },
 });
@@ -276,3 +280,52 @@ export default defineConfig({
 
 Los enlaces de `nav` y `home.actions` que apuntan a una página llevan a esa página en el idioma del lector. Cómo escribir
 las traducciones en sí se explica en [Escribir páginas](./writing-pages.mdx#traducciones).
+
+## Resultados de búsqueda y vistas previas de enlaces
+
+<PropsTable
+  label="Opciones de seo"
+  rows={[
+    {
+      name: 'seo.title',
+      type: 'string',
+      default: "'<title> — <tagline>' cuando cabe",
+      description:
+        "El `<title>` del inicio, 60 caracteres como máximo: `'nothing ui — accessible React components'`. Si el de por defecto es demasiado largo, el build usa solo el título y avisa. Los demás idiomas ponen el suyo en `translations.<locale>.seo`.",
+    },
+    {
+      name: 'seo.description',
+      type: 'string',
+      default: 'el tagline',
+      description: 'La meta description del inicio, de 70 a 160 caracteres.',
+    },
+    {
+      name: 'seo.images',
+      type: 'boolean',
+      default: 'true',
+      description: 'Dibuja en el build una imagen de vista previa de 1200 × 630 para cada página.',
+    },
+    {
+      name: 'seo.favicon',
+      type: 'string',
+      default: 'la marca de getnothing sobre el color del proyecto',
+      description: 'Un icono SVG; sus tamaños PNG se generan a partir de él.',
+    },
+  ]}
+/>
+
+Cada página recibe, sin configuración:
+
+- un `<title>` con la forma `Página · Proyecto` (solo el título de la página si pasa de 60 caracteres) y una meta
+  description tomada del frontmatter o, si no, del primer párrafo de la página, cortada a 160 caracteres;
+- `<link rel="canonical">`, enlaces `hreflang` a sus traducciones, las etiquetas Open Graph y Twitter, y su propia
+  imagen de vista previa en `og/`, dibujada como una lámina del manual del proyecto en su color y en el idioma de la
+  página (una página mostrada sin traducir usa la del original);
+- datos estructurados en el idioma de la página: `WebSite` (con una `SearchAction`: `/?q=` abre la búsqueda) y
+  `SoftwareSourceCode` en el inicio, `BreadcrumbList` y `TechArticle` con la fecha del último commit en las demás
+  páginas;
+- `noindex` en la 404 y en las páginas ocultas, `max-image-preview:large` en el resto.
+
+El build también escribe `favicon.svg`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
+`site.webmanifest`, `robots.txt` (un `robots.txt` estático lo sustituye) y, si hay changelog, su feed Atom
+`changelog.xml`. `sitemap.xml` da la fecha del último commit de cada página.

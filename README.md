@@ -38,6 +38,8 @@
 nothing docs is the documentation generator of the getnothing projects. Point it at a folder of Markdown and MDX
 files and a `docs.config.ts`, and it builds a static site: every page prerendered to HTML, a sidebar from your
 folders, a table of contents, local search, a colour-mode switch, a project switcher, a sitemap and `llms.txt`.
+Every page is ready to be found and shared: a short title and description, canonical URL, structured data, and a
+link preview image drawn at build time in the project's colour.
 
 It is a small, opinionated Docusaurus for one family of sites. The layout is built with
 [nothing ui](https://github.com/getnothing/ui) and [nothing icons](https://github.com/getnothing/icons), so every
@@ -76,8 +78,10 @@ A build has four steps:
    slugs, alerts, link rewriting and Shiki highlighting at build time.
 3. **Prerender.** Every route is rendered to HTML with React 19, waiting for every lazy part, so pages are complete
    without JavaScript. The browser bundle then hydrates them.
-4. **Write.** The HTML, `search-index.json` (MiniSearch, built from the rendered pages), `sitemap.xml`, `llms.txt`,
-   `404.html` and the static files are written, after every internal link has been checked.
+4. **Write.** The HTML with each page's head (title, description, canonical, Open Graph, JSON-LD),
+   `search-index.json` (MiniSearch, built from the rendered pages), a preview image per page, the favicons,
+   `sitemap.xml`, `robots.txt`, the changelog's Atom feed, `llms.txt`, `404.html` and the static files are written,
+   after every internal link has been checked.
 
 The dev server renders each page on request with the same pipeline and reloads the browser when a page or the config
 changes. Design decisions and the dependency list are in [.github/DECISIONS.md](.github/DECISIONS.md).

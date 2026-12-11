@@ -114,5 +114,11 @@ export async function resolveConfig(
     editBranch: config.editBranch ?? 'main',
     siteUrl: (config.siteUrl ?? projectOrigin(config.project)).replace(/\/+$/, ''),
     ...resolveLocales(config),
+    seo: {
+      title: config.seo?.title ?? null,
+      description: config.seo?.description ?? null,
+      images: config.seo?.images ?? true,
+      favicon: config.seo?.favicon === undefined ? null : existingFile(root, config.seo.favicon, 'seo.favicon'),
+    },
   };
 }

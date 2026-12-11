@@ -52,6 +52,7 @@ export function siteData(overrides: Partial<SiteData['config']> = {}): SiteData 
       locales: ['en'],
       defaultLocale: 'en',
       translations: {},
+      seo: { title: null, description: null, images: true, favicon: null },
       ...overrides,
     },
     sidebar,

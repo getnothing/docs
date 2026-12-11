@@ -21,6 +21,17 @@ describe('readFrontmatter', () => {
     expect(() => readFrontmatter('---\norder: first\n---\n')).toThrow(/order/);
   });
 
+  test('reads the seo overrides', () => {
+    expect(readFrontmatter('---\nseo:\n  title: Short\n  description: For search results.\n---\n').data).toEqual({
+      seo: { title: 'Short', description: 'For search results.' },
+    });
+  });
+
+  test('rejects seo overrides of the wrong shape', () => {
+    expect(() => readFrontmatter('---\nseo: short\n---\n')).toThrow(/"seo" must be a map/);
+    expect(() => readFrontmatter('---\nseo:\n  title: 3\n---\n')).toThrow(/seo.title/);
+  });
+
   test('ignores unknown fields', () => {
     expect(readFrontmatter('---\ntitle: X\nauthor: Y\n---\n').data).toEqual({ title: 'X' });
   });

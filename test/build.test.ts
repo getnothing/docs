@@ -171,6 +171,90 @@ describe('build', () => {
   test('without git, pages have no update date', () => {
     expect(read(based, 'getting-started/index.html')).not.toContain('Updated');
   });
+
+  test('writes the link previews, the icons, the manifest, robots.txt and the changelog feed', () => {
+    const written = files(based);
+    for (const path of [
+      'og/index.png',
+      'og/getting-started.png',
+      'og/guides/setup.png',
+      'og/api/greeting.png',
+      'og/changelog.png',
+      'favicon.svg',
+      'favicon-32x32.png',
+      'apple-touch-icon.png',
+      'icon-192.png',
+      'icon-512.png',
+      'site.webmanifest',
+      'robots.txt',
+      'changelog.xml',
+    ]) {
+      expect(written).toContain(path);
+    }
+    expect(written).not.toContain('og/404.png');
+    const png = readFileSync(join(based, 'og/getting-started.png'));
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    const icon = readFileSync(join(based, 'apple-touch-icon.png'));
+    expect([icon.readUInt32BE(16), icon.readUInt32BE(20)]).toEqual([180, 180]);
+  });
+
+  test("a page's head says what it is to search engines and link previews", () => {
+    const html = read(based, 'getting-started/index.html');
+    const origin = 'https://docs.getnothing.dev/docs-fixture';
+    for (const tag of [
+      '<title>Getting started · Fixture</title>',
+      '<meta name="description" content="Install the package and write a first page.">',
+      '<meta name="robots" content="index, follow, max-image-preview:large">',
+      `<link rel="canonical" href="${origin}/getting-started/">`,
+      `<meta property="og:url" content="${origin}/getting-started/">`,
+      '<meta property="og:type" content="article">',
+      '<meta property="og:site_name" content="Fixture">',
+      `<meta property="og:image" content="${origin}/og/getting-started.png">`,
+      '<meta name="twitter:card" content="summary_large_image">',
+      `<link rel="alternate" type="application/atom+xml" title="Fixture changelog" href="${origin}/changelog.xml">`,
+      '<link rel="icon" href="/docs-fixture/favicon.svg" type="image/svg+xml">',
+      '<link rel="manifest" href="/docs-fixture/site.webmanifest">',
+      '<meta name="color-scheme" content="light dark">',
+    ]) {
+      expect(html).toContain(tag);
+    }
+    expect(html).toMatch(
+      /<link rel="preload" href="\/docs-fixture\/assets\/recursive-latin-full-normal-[\w-]+\.woff2" as="font"/,
+    );
+    const jsonLd: unknown = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)?.[1] ?? '');
+    expect(JSON.stringify(jsonLd)).toContain('"@type":"TechArticle"');
+    expect(JSON.stringify(jsonLd)).toContain('"@type":"BreadcrumbList"');
+  });
+
+  test('the home is a WebSite and a SoftwareSourceCode, searchable by URL', () => {
+    const html = read(based, 'index.html');
+    expect(html).toContain('<title>Fixture</title>');
+    expect(html).toContain('<meta property="og:type" content="website">');
+    expect(html).toContain('"urlTemplate":"https://docs.getnothing.dev/docs-fixture/?q={search_term_string}"');
+    expect(html).toContain('"@type":"SoftwareSourceCode"');
+    expect(html).toContain('"version":"1.2.3"');
+  });
+
+  test('the 404 is not indexed and has no canonical URL', () => {
+    const html = read(based, '404.html');
+    expect(html).toContain('<meta name="robots" content="noindex">');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('application/ld+json');
+  });
+
+  test('robots.txt names the sitemap; the manifest and the feed use the site URL and base', () => {
+    expect(read(based, 'robots.txt')).toBe(
+      'User-agent: *\nAllow: /\n\nSitemap: https://docs.getnothing.dev/docs-fixture/sitemap.xml\n',
+    );
+    expect(JSON.parse(read(based, 'site.webmanifest'))).toMatchObject({ name: 'Fixture', start_url: '/docs-fixture/' });
+    const feed = read(based, 'changelog.xml');
+    expect(feed).toContain(
+      '<link rel="self" type="application/atom+xml" href="https://docs.getnothing.dev/docs-fixture/changelog.xml"/>',
+    );
+    expect(feed).toContain('<title>Fixture 1.2.3</title>');
+    expect(feed).toContain('<title>Fixture 1.2.0</title>');
+  });
 });
 
 describe('build with locales', () => {
@@ -228,6 +312,14 @@ describe('build with locales', () => {
     expect(html).not.toContain('hreflang="es" href=');
     expect(html).toContain('<meta property="og:locale" content="fr_FR">');
     expect(html).toContain('<meta property="og:locale:alternate" content="en_US">');
+    // One canonical; the preview image, its alt text and the structured data are in French.
+    expect(html.match(/rel="canonical"/g)).toHaveLength(1);
+    expect(html).toContain(
+      '<meta property="og:image" content="https://docs.getnothing.dev/fx/og/fr/getting-started.png">',
+    );
+    expect(html).toContain('dans la documentation de');
+    expect(html).toContain('"inLanguage":"fr"');
+    expect(files(out)).toContain('og/fr/getting-started.png');
     // Links lead to pages in French, translated or not.
     expect(html).toContain('href="/fx/fr/guides/setup/"');
     expect(html).toContain('href="/fx/fr/guides/"');
@@ -249,6 +341,11 @@ describe('build with locales', () => {
     expect(html).toContain('<article class="nd-article" data-nd-content="" lang="en">');
     expect(html).toContain('Welcome to the fixture.');
     expect(html).toContain('<link rel="canonical" href="https://docs.getnothing.dev/fx/getting-started/">');
+    // Its preview is the original's: no image is drawn for a page that is not translated.
+    expect(html).toContain(
+      '<meta property="og:image" content="https://docs.getnothing.dev/fx/og/getting-started.png">',
+    );
+    expect(files(out)).not.toContain('og/es/getting-started.png');
     // The content's own links lead to the reader's locale, not back to the English site.
     const article = html.slice(html.indexOf('<article'), html.indexOf('</article>'));
     expect(article).toContain('href="/fx/es/guides/setup/"');
@@ -323,6 +420,43 @@ describe('build failures and options', () => {
     const { outDir } = await build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: {} });
     expect(read(outDir, 'llms.txt')).toBe('mine\n');
     expect(read(outDir, 'index.html')).toContain('style="--nd-accent: #0e5a85; --nd-accent-ink: #ffffff"');
+  }, 120_000);
+});
+
+describe('search and link previews options', () => {
+  test('hidden pages are not indexed, have no preview image and stay out of the sitemap', async () => {
+    const root = copy((dir) =>
+      writeFileSync(join(dir, 'docs', 'draft.md'), '---\nhidden: true\n---\n# Draft\n\nNot yet.\n'),
+    );
+    const { outDir } = await build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: {} });
+    expect(read(outDir, 'draft/index.html')).toContain('<meta name="robots" content="noindex">');
+    expect(existsSync(join(outDir, 'og', 'draft.png'))).toBe(false);
+    expect(read(outDir, 'sitemap.xml')).not.toContain('/draft/');
+  }, 120_000);
+
+  test('a static robots.txt replaces the generated one; seo sets the home and turns images off', async () => {
+    const root = copy((dir) => {
+      writeFileSync(join(dir, 'public-static', 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+      editConfig(
+        dir,
+        "version: '1.2.3',",
+        "version: '1.2.3',\n  seo: { title: 'Fixture — a test site', description: 'D'.repeat(90), images: false },",
+      );
+    });
+    const { outDir, warnings } = await build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: {} });
+    expect(read(outDir, 'robots.txt')).toBe('User-agent: *\nDisallow: /\n');
+    const home = read(outDir, 'index.html');
+    expect(home).toContain('<title>Fixture — a test site</title>');
+    expect(home).toContain(`<meta name="description" content="${'D'.repeat(90)}">`);
+    expect(home).toContain('<meta name="twitter:card" content="summary">');
+    expect(existsSync(join(outDir, 'og'))).toBe(false);
+    expect(warnings.some((warning) => warning.startsWith('home:'))).toBe(false);
+  }, 120_000);
+
+  test('the build warns about short descriptions and pages without one', async () => {
+    const root = copy();
+    const { warnings } = await build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: {} });
+    expect(warnings).toContain('/api/greeting/: the description is 27 characters; aim for 70 to 160.');
   }, 120_000);
 });
 
