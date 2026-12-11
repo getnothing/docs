@@ -94,6 +94,12 @@ describe('build', () => {
     expect(html).toMatch(/<link rel="stylesheet" href="\/docs-fixture\/assets\/[^"]+\.css">/);
   });
 
+  test('keeps raw HTML in Markdown pages', () => {
+    const html = read(based, 'guides/setup/index.html');
+    expect(html).toContain('<summary>Raw HTML</summary>');
+    expect(html).toContain('<kbd>Enter</kbd>');
+  });
+
   test('renders the 404 page', () => {
     expect(read(based, '404.html')).toContain('Page not found');
   });
@@ -144,6 +150,13 @@ describe('build failures and options', () => {
     await expect(build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: {} })).rejects.toThrow(
       /\/broken\/ → \.\/nope\.mdx/,
     );
+  }, 120_000);
+
+  test('an output directory over the content folder fails the build and leaves the sources alone', async () => {
+    const root = copy();
+    await expect(build({ root, out: 'docs', env: {} })).rejects.toThrow(/would overwrite/);
+    expect(existsSync(join(root, 'docs', 'getting-started.mdx'))).toBe(true);
+    await expect(build({ root, out: '.', env: {} })).rejects.toThrow(/would/);
   }, 120_000);
 
   test('a static file colliding with a generated one fails the build', async () => {

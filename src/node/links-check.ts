@@ -33,8 +33,11 @@ export function checkLinks(
         broken.push({ from: page.route, href });
         continue;
       }
-      // Other sites of the same GitHub Pages domain (`/storybook/` from `/docs/`) are not ours to check.
-      if (!path.startsWith(base)) continue;
+      // Root-relative links outside the base would 404 on Pages: other sites of the domain take an absolute URL.
+      if (!path.startsWith(base)) {
+        broken.push({ from: page.route, href });
+        continue;
+      }
       const relative = path.slice(base.length);
       const candidates =
         relative === '' || relative.endsWith('/') ? [`${relative}index.html`] : [relative, `${relative}/index.html`];

@@ -69,12 +69,26 @@ function collisions(statics: Map<string, string>, generated: Iterable<string>): 
 export async function build(options: BuildOptions): Promise<BuildResult> {
   const root = resolve(options.root);
   const config = await resolveConfig(root, await loadConfig(root), options.env ?? process.env);
-  const outDir = resolve(root, options.out ?? join('dist', 'site'));
-  if (root === outDir || root.startsWith(outDir + sep)) {
+  // From the resolved root (symlinks resolved), so it compares with the config's paths.
+  const outDir = resolve(config.root, options.out ?? join('dist', 'site'));
+  if (config.root === outDir || config.root.startsWith(outDir + sep)) {
     throw new ConfigError(`the output directory ${outDir} would contain the site's sources: choose another --out`);
   }
 
   const pages = await collectPages(config);
+  // The output directory is emptied before writing: it must not hold anything the site is built from.
+  const sources = [
+    config.contentDir,
+    config.changelog,
+    ...config.static.map((entry) => entry.from),
+    ...pages.flatMap((page) => (page.file === null ? [] : [resolve(config.root, page.file)])),
+  ].filter((source): source is string => source !== null);
+  const overwritten = sources.find((source) => source === outDir || source.startsWith(outDir + sep));
+  if (overwritten !== undefined) {
+    throw new ConfigError(
+      `the output directory ${outDir} would overwrite ${relative(config.root, overwritten)}: choose another --out`,
+    );
+  }
   const byRoute = new Map(pages.map((page) => [page.route, page]));
   const statics = staticFiles(config);
   const known = [...pages.map((page) => routeFile(page.route)), 'sitemap.xml', 'search-index.json', '.nojekyll'];

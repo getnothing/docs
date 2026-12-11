@@ -1,5 +1,6 @@
 import type { Options as MdxRollupOptions } from '@mdx-js/rollup';
 import rehypeShiki from '@shikijs/rehype';
+import rehypeRaw from 'rehype-raw';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
@@ -26,6 +27,8 @@ export function shikiPlugin(): Pluggable {
   ];
 }
 
+const MDX_NODES = ['mdxjsEsm', 'mdxFlowExpression', 'mdxJsxFlowElement', 'mdxJsxTextElement', 'mdxTextExpression'];
+
 /** Options for `@mdx-js/rollup`: the whole Markdown pipeline of a site. */
 export function mdxOptions(config: ResolvedConfig, routesByFile: Map<string, string>): MdxRollupOptions {
   return {
@@ -37,10 +40,18 @@ export function mdxOptions(config: ResolvedConfig, routesByFile: Map<string, str
       remarkAdmonitions,
       [
         remarkLinks,
-        { routesByFile, repoRoot: config.root, repoUrl: config.repoUrl, branch: config.editBranch, base: config.base },
+        {
+          routesByFile,
+          repoRoot: config.root,
+          repoUrl: config.repoUrl,
+          branch: config.editBranch,
+          base: config.base,
+          contentDir: config.contentDir,
+        },
       ],
-      remarkImages,
+      [remarkImages, { base: config.base }],
     ],
-    rehypePlugins: [rehypeHeadings, shikiPlugin()],
+    // Raw HTML in `.md` pages (a README's <details>, <kbd>) is kept; MDX nodes pass through untouched.
+    rehypePlugins: [[rehypeRaw, { passThrough: MDX_NODES }], rehypeHeadings, shikiPlugin()],
   };
 }

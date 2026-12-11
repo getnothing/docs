@@ -22,6 +22,7 @@ const options = {
   repoUrl: 'https://github.com/getnothing/docs',
   branch: 'main',
   base: '/docs/',
+  contentDir: join(repo, 'docs'),
 };
 
 async function href(link: string): Promise<string | undefined> {
@@ -51,10 +52,18 @@ describe('remarkLinks', () => {
     expect(await href('./nope.mdx')).toBe('./nope.mdx');
   });
 
-  test('leaves external, hash and absolute links unchanged', async () => {
+  test('leaves external and hash links unchanged', async () => {
     expect(await href('https://example.com')).toBe('https://example.com');
     expect(await href('#usage')).toBe('#usage');
-    expect(await href('/docs/other/')).toBe('/docs/other/');
+  });
+
+  test('puts root-relative links under the base, like the config does', async () => {
+    expect(await href('/other/')).toBe('/docs/other/');
+    expect(await href('/other/#a')).toBe('/docs/other/#a');
+  });
+
+  test('resolves root-relative links to source files from the content folder', async () => {
+    expect(await href('/guide/index.md#setup')).toBe('/docs/guide/#setup');
   });
 
   test('leaves links outside the repository unchanged', async () => {

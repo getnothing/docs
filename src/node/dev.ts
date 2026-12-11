@@ -1,5 +1,6 @@
+import { readFileSync, watch } from 'node:fs';
 import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { extname, join, resolve } from 'node:path';
+import { extname, resolve } from 'node:path';
 
 import { createServer, type ViteDevServer } from 'vite';
 
@@ -90,28 +91,30 @@ export async function dev(options: { root: string; port?: number }): Promise<Dev
     return page(url, response);
   };
 
-  const start = async (): Promise<ResolvedConfig> => {
-    config = await resolveConfig(root, await loadConfig(root));
-    vite = await createServer({
-      ...createViteConfig(config, 'dev'),
+  const start = async (next: ResolvedConfig) => {
+    const server = await createServer({
+      ...createViteConfig(next, 'dev'),
       server: { middlewareMode: true, hmr: { server: http } },
     });
-    const configFile = join(root, CONFIG_FILE);
-    vite.watcher.add(configFile);
-    vite.watcher.on('change', (file) => {
-      if (file === configFile) void restart();
-    });
-    return config;
+    config = next;
+    vite = server;
   };
 
-  const restart = async () => {
-    await vite.close();
-    try {
-      await start();
-      vite.config.logger.info('docs.config.ts changed: restarted', { timestamp: true });
-    } catch (error) {
-      console.error(error);
-    }
+  // The new config is loaded before the running server is closed: a typo keeps the site up until it is fixed.
+  let restarting = Promise.resolve();
+  const restart = () => {
+    restarting = restarting.then(async () => {
+      try {
+        const next = await resolveConfig(root, await loadConfig(root));
+        // Requests keep going to the old server until the new one is ready.
+        const previous = vite;
+        await start(next);
+        await previous.close();
+        vite.config.logger.info('docs.config.ts changed: restarted', { timestamp: true });
+      } catch (error) {
+        console.error(`docs.config.ts: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    });
   };
 
   http.on('request', (request: IncomingMessage, response: ServerResponse) => {
@@ -126,7 +129,31 @@ export async function dev(options: { root: string; port?: number }): Promise<Dev
     });
   });
 
-  const { base } = await start();
+  const configFile = resolve(root, CONFIG_FILE);
+  const readSource = () => {
+    try {
+      return readFileSync(configFile, 'utf8');
+    } catch {
+      return null;
+    }
+  };
+  let source = readSource();
+  const initial = await resolveConfig(root, await loadConfig(root));
+  await start(initial);
+  const { base } = initial;
+  // Outside Vite, so it outlives every restart; the folder, not the file, so editors that replace the file are seen.
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  const configWatcher = watch(root, (_event, name) => {
+    if (name !== CONFIG_FILE) return;
+    clearTimeout(pending);
+    pending = setTimeout(() => {
+      // Watchers also report writes that change nothing, or that happened just before they started.
+      const next = readSource();
+      if (next === source) return;
+      source = next;
+      restart();
+    }, 100);
+  });
   const port = options.port ?? 5173;
   await new Promise<void>((resolveListen, reject) => {
     http.once('error', reject);
@@ -137,6 +164,9 @@ export async function dev(options: { root: string; port?: number }): Promise<Dev
   return {
     url: `http://localhost:${actualPort}${base}`,
     close: async () => {
+      configWatcher.close();
+      clearTimeout(pending);
+      await restarting;
       await vite.close();
       await new Promise<void>((resolveClose) => http.close(() => resolveClose()));
     },

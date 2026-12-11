@@ -58,17 +58,31 @@ export function documentsFromHtml(page: { route: string; title: string }, html: 
   };
   walk(content.children);
 
+  const seen = new Set<string>();
+  const unique = (id: string) => {
+    let candidate = id;
+    for (let n = 1; seen.has(candidate); n += 1) candidate = `${id}~${n}`;
+    seen.add(candidate);
+    return candidate;
+  };
+
   return sections
     .map((section) => ({ ...section, text: section.text.join('').replace(/\s+/g, ' ').trim() }))
     .filter((section) => section.heading !== null || section.text !== '')
-    .map((section) => ({
-      id: section.anchor ? `${page.route}#${section.anchor}` : page.route,
+    .map((section, index) => ({
+      // A heading without an id, or two with the same one, must still give MiniSearch distinct ids.
+      id: unique(documentId(page.route, section.anchor, index)),
       route: page.route,
       pageTitle: page.title,
       heading: section.heading,
       anchor: section.anchor,
       text: section.text,
     }));
+}
+
+function documentId(route: string, anchor: string | null, index: number): string {
+  if (anchor) return `${route}#${anchor}`;
+  return index === 0 ? route : `${route}#${index}`;
 }
 
 /** The index the browser loads from `search-index.json`. */

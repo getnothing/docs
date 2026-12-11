@@ -16,6 +16,18 @@ describe('rehypeHeadings', () => {
     expect(html).toContain('id="aschild-prop"');
   });
 
+  test('gives a heading with nothing to slug a unique id', async () => {
+    const { html } = await render('## 🎉\n\n## ✨\n', plugins);
+    expect(html).toContain('<h2 id="section">');
+    expect(html).toContain('<h2 id="section-1">');
+  });
+
+  test('never reuses an id written by hand', async () => {
+    const { html } = await render('## Usage\n\n<h2 id="usage">By hand</h2>\n', plugins);
+    expect(html).toContain('<h2 id="usage-1">Usage</h2>');
+    expect(html).toContain('<h2 id="usage">By hand</h2>');
+  });
+
   test('exports a toc of h2 and h3 only, in order', async () => {
     const { exports } = await render('# Title\n\n## One\n\n### One a\n\n#### Deep\n\n## Two\n', plugins);
     expect(exports.toc).toEqual([

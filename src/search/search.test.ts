@@ -13,6 +13,14 @@ const dialogHtml = `<html><body><header>Site header nav</header>
 </article></main></body></html>`;
 
 describe('documentsFromHtml', () => {
+  test('gives every document a unique id, even for headings without an id', () => {
+    const html =
+      '<article data-nd-content><p>Intro.</p><h2>No id</h2><p>a</p><h2 id="x">X</h2><h2 id="x">X</h2></article>';
+    const ids = documentsFromHtml({ route: '/p/', title: 'P' }, html).map((doc) => doc.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(() => serializeIndex(documentsFromHtml({ route: '/p/', title: 'P' }, html))).not.toThrow();
+  });
+
   const docs = documentsFromHtml({ route: '/components/dialog/', title: 'Dialog' }, dialogHtml);
 
   test('reads only the content and splits it at h2 and h3', () => {

@@ -32,6 +32,7 @@ in v1. React Server Components are not used: pages are client components prerend
 | `@mdx-js/rollup`, `@mdx-js/mdx`                                                                      | Markdown and MDX to React                                           |
 | `remark-gfm`, `remark-frontmatter`, `remark-mdx-frontmatter`                                         | Tables, task lists, frontmatter                                     |
 | `unified`, `vfile`, `unist-util-visit`, `mdast-util-*`, `hast-util-*`, `estree-util-value-to-estree` | Writing the remark and rehype plugins                               |
+| `rehype-raw`                                                                                         | Raw HTML in `.md` pages, so a README and a page read the same       |
 | `github-slugger`                                                                                     | Heading ids identical to GitHub's                                   |
 | `shiki`, `@shikijs/rehype`                                                                           | Syntax highlighting at build time, light and dark                   |
 | `minisearch`                                                                                         | The local search index, built at build time, loaded on first search |

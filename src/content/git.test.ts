@@ -27,6 +27,13 @@ function repo(): string {
 }
 
 describe('lastUpdated', () => {
+  test('returns null in a shallow clone, where the last commit may not be the right one', async () => {
+    const source = repo();
+    const clone = mkdtempSync(join(tmpdir(), 'nothing-docs-shallow-'));
+    execFileSync('git', ['clone', '-q', '--depth', '1', `file://${source}`, clone], { stdio: 'ignore' });
+    await expect(lastUpdated(join(clone, 'tracked.md'))).resolves.toBeNull();
+  });
+
   test('returns the date of the last commit touching the file', async () => {
     const dir = repo();
     const date = await lastUpdated(join(dir, 'tracked.md'));

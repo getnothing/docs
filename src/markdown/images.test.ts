@@ -16,9 +16,12 @@ describe('remarkImages', () => {
     expect(code).toMatch(/import \w+ from "\.\/shot\.png"/);
   });
 
-  test('leaves absolute and external images alone', async () => {
-    const code = await compileProgram('![a](https://x.dev/a.png) ![b](/b.png)\n', { remarkPlugins: [remarkImages] });
+  test('leaves external images alone and puts root-relative ones under the base', async () => {
+    const code = await compileProgram('![a](https://x.dev/a.png) ![b](/b.png)\n', {
+      remarkPlugins: [[remarkImages, { base: '/docs/' }]],
+    });
     expect(code).not.toMatch(/import __nd_image/);
     expect(code).toContain('https://x.dev/a.png');
+    expect(code).toContain('"/docs/b.png"');
   });
 });

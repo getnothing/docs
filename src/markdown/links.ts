@@ -14,11 +14,14 @@ export interface LinkOptions {
   repoUrl: string;
   branch: string;
   base: string;
+  /** Root-relative links to source files (`/guides/setup.md`) resolve from here. */
+  contentDir: string | null;
 }
 
 /**
  * Relative links to pages become routes under the base; relative links to other files of the repository become
- * GitHub URLs. Links to missing files are left as written: the build's link check reports them.
+ * GitHub URLs. Root-relative links are relative to the site, like `nav` in the config: they get the base. Links to
+ * missing files are left as written: the build's link check reports them.
  */
 export function remarkLinks(options: LinkOptions) {
   return (tree: Root, file: VFile) => {
@@ -26,12 +29,19 @@ export function remarkLinks(options: LinkOptions) {
     const from = dirname(file.path);
     visit(tree, 'link', (node: Link) => {
       const url = node.url;
-      if (url === '' || isExternal(url) || url.startsWith('#') || url.startsWith('/')) return;
+      if (url === '' || isExternal(url) || url.startsWith('#')) return;
       const [path = '', hash] = url.split(/(?=#)/, 2);
+      const rootRelative = url.startsWith('/');
       let target: string;
       try {
-        target = resolve(from, decodeURI(path));
+        target = rootRelative
+          ? resolve(options.contentDir ?? options.repoRoot, `.${decodeURI(path)}`)
+          : resolve(from, decodeURI(path));
       } catch {
+        return;
+      }
+      if (rootRelative && !options.routesByFile.has(target)) {
+        node.url = withBase(options.base, url);
         return;
       }
       const route = options.routesByFile.get(target);
