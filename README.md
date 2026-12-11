@@ -106,6 +106,7 @@ export default defineConfig({
 pnpm exec nothing-docs dev       # http://localhost:5173
 pnpm exec nothing-docs build     # dist/site
 pnpm exec nothing-docs preview   # serve dist/site as GitHub Pages would
+pnpm exec nothing-docs i18n      # pages not translated yet, and stale translations
 ```
 
 Everything else, from frontmatter to the Pages workflow, is on [the website](https://docs.getnothing.dev/).
@@ -137,7 +138,7 @@ src/
 ├── app/           the site shell (header, sidebar, search, home) and the client and server entries
 ├── node/          Vite config, virtual modules, dev server, build, preview
 ├── styles/        docs.css, on nothing ui tokens
-└── cli.ts         nothing-docs dev | build | preview
+└── cli.ts         nothing-docs dev | build | preview | i18n
 docs/
 └── site/          this package's own site
 test/              the fixture site, build and browser tests

@@ -1,0 +1,278 @@
+---
+description: 'Todos los campos de docs.config.ts y su valor por defecto: sitio, contenido, inicio, navegación, salida e idiomas.'
+order: 2
+---
+
+# Configuración
+
+`docs.config.ts` exporta un único objeto. `defineConfig` solo añade tipos: un objeto normal también funciona. Las rutas
+son relativas a la carpeta que contiene la configuración.
+
+## Sitio
+
+<PropsTable
+  label="Opciones del sitio"
+  rows={[
+    {
+      name: 'project',
+      type: 'ProjectId',
+      required: true,
+      description: 'El proyecto de getnothing que documenta el sitio: lo marca en el selector de proyectos.',
+    },
+    {
+      name: 'title',
+      type: 'string',
+      required: true,
+      description: 'Título del sitio, en el encabezado, el hero del inicio y cada `<title>`.',
+    },
+    {
+      name: 'tagline',
+      type: 'string',
+      required: true,
+      description: 'Una frase bajo el título del inicio, que también es la descripción de la página de inicio.',
+    },
+    {
+      name: 'repo',
+      type: '`${string}/${string}`',
+      required: true,
+      description: '`owner/name` en GitHub: el enlace del encabezado y los enlaces «Editar en GitHub».',
+    },
+    {
+      name: 'version',
+      type: 'string | { from: string }',
+      description: 'Se muestra junto al título. Un valor literal, o un `package.json` del que leerla.',
+    },
+    {
+      name: 'theme',
+      type: "'site' | 'neutral' | 'editorial' | 'neo-brutalist'",
+      default: "'site'",
+      description: 'El tema de nothing ui de todo el sitio.',
+    },
+    {
+      name: 'accent',
+      type: 'string',
+      default: 'el color del proyecto',
+      description:
+        'El color del frontal del proyecto, en hexadecimal: el dispositivo del inicio, la acción principal, la línea del encabezado y las marcas activas. El color del texto que va encima se elige por contraste. Los enlaces y los demás botones mantienen el `--nt-primary` del tema.',
+    },
+    {
+      name: 'css',
+      type: 'string',
+      description:
+        'Una hoja de estilos que se carga después de la del shell, para las reglas propias del proyecto. Ponlas en `@layer nothing.docs`.',
+    },
+  ]}
+/>
+
+## Contenido
+
+<PropsTable
+  label="Opciones de contenido"
+  rows={[
+    {
+      name: 'contentDir',
+      type: 'string | false',
+      default: "'docs'",
+      description: 'Carpeta de páginas Markdown y MDX. `false` para un sitio con solo una página de inicio.',
+    },
+    {
+      name: 'home',
+      type: 'HomeConfig | false',
+      default: '{}',
+      description:
+        'La página de inicio definida en la configuración (abajo). `false` cuando `/` viene de `<contentDir>/index.md`.',
+    },
+    {
+      name: 'changelog',
+      type: 'string',
+      description: 'Un `CHANGELOG.md` de Changesets, que se muestra en `/changelog/`.',
+    },
+    {
+      name: 'pages',
+      type: '(context) => GeneratedPage[]',
+      description: 'Páginas creadas por código, descritas en Páginas generadas.',
+    },
+    {
+      name: 'static',
+      type: 'Array<{ from: string; to: string }>',
+      default: '[]',
+      description:
+        'Archivos o carpetas que se copian tal cual en el sitio. Una colisión con un archivo generado hace fallar el build.',
+    },
+  ]}
+/>
+
+### Inicio
+
+<PropsTable
+  label="Opciones del inicio"
+  rows={[
+    {
+      name: 'install',
+      type: 'string',
+      description: 'Un comando que se muestra bajo el eslogan, con un botón para copiarlo.',
+    },
+    {
+      name: 'actions',
+      type: 'Array<{ label; href; variant? }>',
+      description: 'Botones bajo el hero. `variant` es `primary` (por defecto) o `secondary`.',
+    },
+    {
+      name: 'demo',
+      type: 'string',
+      description:
+        'Un módulo cuyo export por defecto se ejecuta en vivo en el dispositivo del hero, enmarcado en el color del proyecto.',
+    },
+    {
+      name: 'features',
+      type: 'Array<{ title; description; icon? }>',
+      description:
+        'La leyenda de piezas, numerada desde 1. `icon` es un nombre de nothing icons; un nombre desconocido hace fallar el build.',
+    },
+    {
+      name: 'specs',
+      type: 'Array<{ label; value }>',
+      description: 'Las especificaciones: solo cifras reales, como `{ label: "Icons", value: "1,512" }`.',
+    },
+    {
+      name: 'contents',
+      type: 'boolean',
+      default: 'true',
+      description: 'El índice de la documentación bajo el hero, construido a partir de la barra lateral.',
+    },
+    {
+      name: 'projectGrid',
+      type: 'boolean',
+      description: 'Lista todos los proyectos de getnothing, agrupados. Lo usa la página de inicio de la organización.',
+    },
+  ]}
+/>
+
+### La demo
+
+La demo es un componente de React normal. Marca los elementos que describe la leyenda de piezas con
+`data-nd-part="<n>"`, el número de su entrada en `features`: cada uno recibe un marcador numerado, y señalar la pieza o
+su entrada en la leyenda ilumina ambas. Envuelve los controles de formulario en un elemento que lleve el atributo, ya que
+los campos no dibujan ningún marcador.
+
+Un `<dl className="nd-readout">` con filas `<div><dt>…</dt><dd>…</dd></div>` toma el estilo de la pantalla del
+dispositivo, para el estado que la demo quiera mostrar.
+
+```tsx
+export default function Demo() {
+  const [dark, setDark] = useState(false);
+  return (
+    <>
+      <div data-nd-part="1">
+        <Switch checked={dark} onCheckedChange={setDark} aria-label="Dark" />
+      </div>
+      <dl className="nd-readout" data-nd-part="2">
+        <div>
+          <dt>Mode</dt>
+          <dd>{dark ? 'dark' : 'light'}</dd>
+        </div>
+      </dl>
+    </>
+  );
+}
+```
+
+## Navegación
+
+<PropsTable
+  label="Opciones de navegación"
+  rows={[
+    {
+      name: 'nav',
+      type: 'Array<{ label; href }>',
+      default: '[]',
+      description: 'Enlaces del encabezado. `href` es relativo al sitio, salvo que sea una URL completa.',
+    },
+    {
+      name: 'sidebar',
+      type: "'auto' | SidebarGroup[]",
+      default: "'auto'",
+      description:
+        'Se construye a partir de las carpetas y el frontmatter, o es una lista explícita de `{ label, items: routes }`.',
+    },
+  ]}
+/>
+
+Con `'auto'`, primero van las páginas de nivel superior, luego un grupo por carpeta, con el nombre de la página `index`
+de la carpeta (o el nombre de la carpeta), y después el registro de cambios. Las páginas se ordenan por el campo `order`
+de su frontmatter y luego por título.
+
+## Salida
+
+<PropsTable
+  label="Opciones de salida"
+  rows={[
+    {
+      name: 'llms',
+      type: 'boolean',
+      default: 'true',
+      description: 'Escribe `llms.txt`: el título, el eslogan y un enlace por página.',
+    },
+    {
+      name: 'editBranch',
+      type: 'string',
+      default: "'main'",
+      description: 'Rama de los enlaces «Editar en GitHub».',
+    },
+    {
+      name: 'siteUrl',
+      type: 'string',
+      default: "el sitio del proyecto, p. ej. 'https://ui.getnothing.dev'",
+      description: 'Origen de las URL absolutas de `sitemap.xml` y `llms.txt`.',
+    },
+  ]}
+/>
+
+La ruta base viene de la variable de entorno `PAGES_BASE_PATH` (`/ui` da `/ui/`; vacía o sin definir da `/`), no de la
+configuración: la misma configuración sirve un sitio de proyecto, una vista previa y un build local. Los sitios de
+getnothing se sirven en la raíz de su propio dominio (`ui.getnothing.dev`, `getnothing.dev` para la página de inicio de
+la organización), así que su ruta base es `/`.
+
+## Idiomas
+
+<PropsTable
+  label="Opciones de idioma"
+  rows={[
+    {
+      name: 'locales',
+      type: "Array<'en' | 'fr' | 'es'>",
+      default: "['en']",
+      description:
+        'Los idiomas del sitio: cada uno recibe todas las páginas, bajo `/<locale>/` salvo el idioma por defecto.',
+    },
+    {
+      name: 'defaultLocale',
+      type: "'en' | 'fr' | 'es'",
+      default: "'en'",
+      description: 'El idioma que se sirve en `/` y que se muestra cuando una página no tiene traducción.',
+    },
+    {
+      name: 'translations',
+      type: 'Record<locale, { title; tagline; nav; home }>',
+      default: '{}',
+      description:
+        'El texto propio de la configuración en otro idioma. El inicio de un idioma cuenta como traducido en cuanto tiene una entrada.',
+    },
+  ]}
+/>
+
+```ts
+export default defineConfig({
+  // …
+  locales: ['en', 'fr', 'es'],
+  translations: {
+    fr: {
+      tagline: 'Des composants React accessibles.',
+      home: { actions: [{ label: 'Bien démarrer', href: '/getting-started/' }] },
+    },
+  },
+});
+```
+
+Los enlaces de `nav` y `home.actions` que apuntan a una página llevan a esa página en el idioma del lector. Cómo escribir
+las traducciones en sí se explica en [Escribir páginas](./writing-pages.mdx#traducciones).

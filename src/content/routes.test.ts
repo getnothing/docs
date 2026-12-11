@@ -202,6 +202,54 @@ describe('collectPages with locales', () => {
     expect(result.find((page) => page.route === '/es/api/')).toMatchObject({ kind: 'generated', translated: false });
   });
 
+  test('a generated page with a locale is the translation of the same route', async () => {
+    let seen: unknown;
+    const result = await pages(
+      {},
+      {
+        ...i18n,
+        pages: ({ locales, defaultLocale }) => {
+          seen = { locales, defaultLocale };
+          return [
+            {
+              route: '/api/',
+              title: 'API',
+              module: 'src/api.tsx',
+              sidebar: { group: 'Reference' },
+              editPath: 'api.ts',
+            },
+            {
+              route: '/api/',
+              locale: 'fr',
+              title: 'API',
+              description: 'La référence.',
+              module: 'src/api.tsx',
+              props: { language: 'fr' },
+              sidebar: { group: 'Référence' },
+              editPath: 'api.fr.ts',
+            },
+          ];
+        },
+      },
+    );
+    expect(seen).toEqual({ locales: ['en', 'fr', 'es'], defaultLocale: 'en' });
+    const fr = result.find((page) => page.route === '/fr/api/');
+    expect(fr).toMatchObject({ key: '/api/', locale: 'fr', translated: true, description: 'La référence.' });
+    expect(fr?.sidebar?.group).toBe('Référence');
+    expect(fr?.generated?.props).toEqual({ language: 'fr' });
+    expect(fr?.editUrl).toMatch(/\/api\.fr\.ts$/);
+    expect(result.find((page) => page.route === '/es/api/')).toMatchObject({ translated: false, locale: 'es' });
+    expect(result.filter((page) => page.key === '/api/')).toHaveLength(3);
+  });
+
+  test('a generated page in a locale with no default page, or outside locales, fails', async () => {
+    const stray = { route: '/api/', locale: 'fr' as const, title: 'API', module: 'src/api.tsx' };
+    await expect(pages({}, { ...i18n, pages: () => [stray] })).rejects.toThrow(/\/api\/ in fr translates no page/);
+    await expect(
+      pages({}, { locales: ['en', 'es'], pages: () => [{ ...stray, locale: 'en' }, stray] }),
+    ).rejects.toThrow(/is in fr, which is not in locales/);
+  });
+
   test('a translation of no page fails', async () => {
     await expect(pages({ 'docs/a.md': '# A\n', 'docs/fr/b.md': '# B\n' }, i18n)).rejects.toThrow(
       /docs\/fr\/b\.md translates no page: en has nothing on \/b\//,

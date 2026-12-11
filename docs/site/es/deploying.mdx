@@ -1,0 +1,62 @@
+---
+description: Publica el sitio en GitHub Pages con el workflow reutilizable que comparten los repositorios de getnothing.
+order: 5
+---
+
+# Desplegar
+
+Los repositorios de getnothing publican su sitio con el workflow reutilizable de Pages de
+[getnothing/config](https://github.com/getnothing/config). En modo docs, descarga el repositorio con todo su historial
+(las páginas muestran la fecha de su último commit), compila los paquetes, ejecuta el `command` opcional y luego
+`nothing-docs build` con `PAGES_BASE_PATH` definido como la ruta del sitio.
+
+```yaml
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  pages:
+    uses: getnothing/config/.github/workflows/package-pages.yml@main
+    with:
+      path: packages/ui
+      filter: '@getnothing/ui'
+      docs: true
+```
+
+| Entrada   | Modo docs                                                                       |
+| --------- | ------------------------------------------------------------------------------- |
+| `path`    | La carpeta del repositorio en el monorepo; contiene `docs.config.ts`.           |
+| `filter`  | Los paquetes que se compilan primero, con sus dependencias.                     |
+| `docs`    | `true` genera el sitio con nothing docs.                                        |
+| `command` | Opcional, se ejecuta antes del build desde la carpeta del repositorio.          |
+| `output`  | Dónde se escribe el sitio, relativo al repositorio (por defecto `dist/site`).   |
+| `extra`   | Una carpeta que se copia sobre el sitio generado, p. ej. un build de Storybook. |
+
+## Dominio y ruta base
+
+Cada sitio de getnothing tiene su propio dominio: la página de inicio de la organización en `getnothing.dev` y cada
+proyecto en un subdominio (`ui.getnothing.dev`, `docs.getnothing.dev`, …). La configuración de Pages del repositorio
+guarda el dominio personalizado, así que el workflow genera el sitio con un `PAGES_BASE_PATH` vacío y el sitio se sirve
+desde `/`. Las URL absolutas de `sitemap.xml` y `llms.txt` usan por defecto el dominio del proyecto; define
+[`siteUrl`](./configuration.mdx) para cualquier otro.
+
+Sin dominio personalizado, GitHub Pages sirve un sitio de proyecto bajo `/<repo>/` y el workflow define
+`PAGES_BASE_PATH=/<repo>`. Cada enlace, script y hoja de estilos pasa por la ruta base, así que un mismo build no puede
+servir dos rutas: genera el sitio con la ruta base que vaya a tener.
+
+```sh
+nothing-docs build                       # served from /
+PAGES_BASE_PATH=/ui nothing-docs build   # served from /ui/
+PAGES_BASE_PATH=/ui nothing-docs preview
+```
+
+## Comprobaciones
+
+El build falla ante un enlace a una página que no existe, un archivo estático que choca con uno generado, un campo de
+frontmatter no válido, una ruta servida por dos páginas o un icono desconocido en `features`. Cada mensaje indica el
+archivo responsable.
+
+Las traducciones que faltan o están desactualizadas nunca lo hacen fallar: el workflow de CI compartido las lista como
+aviso, con [`nothing-docs i18n`](./writing-pages.mdx#lo-que-queda-por-traducir).

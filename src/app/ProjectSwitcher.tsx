@@ -5,7 +5,7 @@ import { Badge, Button, Popover, PopoverContent, PopoverTrigger } from '@getnoth
 import { useId } from 'react';
 
 import { useI18n } from '../i18n/context.tsx';
-import { PROJECTS, type Project } from '../projects.ts';
+import { PROJECTS, projectHref, type Project } from '../projects.ts';
 import type { SiteData } from './site-data.ts';
 
 const GROUPS: Array<Project['group']> = ['Libraries', 'Tools', 'Apps'];
@@ -19,7 +19,7 @@ export function projectVersion(site: SiteData, id: Project['id']): string | unde
 /** Popover listing every getnothing project; the current one is marked. */
 export function ProjectSwitcher({ site }: { site: SiteData }) {
   const id = useId();
-  const { messages } = useI18n();
+  const { locale, messages } = useI18n();
   const text = messages.projects;
   const current = PROJECTS.find((project) => project.id === site.config.project);
   const version = projectVersion(site, site.config.project);
@@ -50,7 +50,7 @@ export function ProjectSwitcher({ site }: { site: SiteData }) {
                   <li key={project.id}>
                     <a
                       className="nd-switcher-link"
-                      href={project.site ?? project.repo}
+                      href={projectHref(project, locale)}
                       aria-current={project.id === site.config.project ? 'page' : undefined}
                     >
                       <span className="nd-switcher-name">{project.name}</span>

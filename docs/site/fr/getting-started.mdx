@@ -1,0 +1,89 @@
+---
+description: Transformez un dossier de fichiers Markdown en site de documentation en quelques minutes.
+order: 1
+---
+
+# Bien démarrer
+
+nothing docs génère un site de documentation statique à partir de fichiers Markdown et MDX, avec la mise en page
+getnothing, la recherche, un sélecteur de mode de couleur et un sélecteur de projet. Chaque projet getnothing s’en sert
+pour publier son site GitHub Pages.
+
+## Mise en place
+
+<Steps>
+
+### Installer
+
+<PackageManagerTabs command="add" args="@getnothing/docs" dev />
+
+### Écrire la configuration
+
+Créez `docs.config.ts` à la racine du dépôt :
+
+```ts
+import { defineConfig } from '@getnothing/docs';
+
+export default defineConfig({
+  project: 'ui',
+  title: 'nothing ui',
+  tagline: 'Accessible React components.',
+  repo: 'getnothing/ui',
+});
+```
+
+`project` désigne le projet courant dans le sélecteur, `repo` alimente les liens GitHub. Tout le reste a une valeur par
+défaut : voir [Configuration](./configuration.mdx).
+
+### Écrire une page
+
+Les pages se trouvent dans `docs/`. Le chemin du fichier donne l’URL : `docs/guides/theming.md` est servi à
+`/guides/theming/`.
+
+```md
+---
+description: Install the package and render a first button.
+---
+
+# Getting started
+
+Install the package, then import the styles once.
+```
+
+### Lancer
+
+<PackageManagerTabs command="exec" args="nothing-docs dev" />
+
+Le serveur de développement rend chaque page à la demande et recharge le navigateur quand une page ou `docs.config.ts`
+change.
+
+</Steps>
+
+## Générer le site
+
+<PackageManagerTabs command="exec" args="nothing-docs build" />
+
+Le site est écrit dans `dist/site` : un fichier HTML par page, les scripts et les styles, `search-index.json`,
+`sitemap.xml`, `llms.txt` et `404.html`. Un lien vers une page ou un fichier qui n’existe pas fait échouer le build, qui
+indique la page en cause.
+
+Prévisualisez le résultat exactement comme GitHub Pages le servira :
+
+<PackageManagerTabs command="exec" args="nothing-docs preview" />
+
+> [!TIP]
+> Le site est généré pour la racine d’un domaine, comme sur `ui.getnothing.dev`. Pour le servir sous un chemin,
+> définissez `PAGES_BASE_PATH=/ui` au build et à la prévisualisation. Le workflow Pages le fait pour vous : voir
+> [Déployer](./deploying.mdx).
+
+## Commandes
+
+| Commande               | Ce qu’elle fait                                                   |
+| ---------------------- | ----------------------------------------------------------------- |
+| `nothing-docs dev`     | Sert le site avec rechargement à chaud (port 5173).               |
+| `nothing-docs build`   | Prérend le site dans `--out` (par défaut `dist/site`).            |
+| `nothing-docs preview` | Sert le site généré sous son chemin de base (port 4173).          |
+| `nothing-docs i18n`    | Liste les pages pas encore traduites et les traductions périmées. |
+
+Chaque commande accepte `--root <dir>` (le dossier qui contient `docs.config.ts`) et `--port <n>` ; `build` et `preview`
+acceptent `--out <dir>`, `i18n` accepte `--strict`.

@@ -61,8 +61,8 @@ and search engines should not index English text as French.
   locale. Its `canonical` is the original page and its `og:locale` the original's language; it is left out of the
   sitemap, of the `hreflang` alternates and of the locale's `llms.txt`, and kept in the locale's search index (the
   reader searching in French still finds the page). The home of a locale counts as translated once
-  `translations.<locale>` has an entry (title, tagline, nav, home lists). The changelog and generated pages are shown
-  untranslated.
+  `translations.<locale>` has an entry (title, tagline, nav, home lists). The changelog is shown untranslated; a
+  generated page too, unless `pages()` returns a version of it with that `locale` (amended 2026-12-11).
 
 **Consequences.** A site can turn a locale on before any page is translated, and each translation, once merged,
 replaces its fallback, enters the sitemap and becomes an `hreflang` alternate. Each locale has its own 404
@@ -106,6 +106,25 @@ numbers.
 
 **Consequences.** Adding a language is adding a dictionary and a `LOCALE_INFO` entry: `Locale` is the union of the
 dictionaries the shell ships, and a site cannot name a locale without one.
+
+## ADR-006: Stale translations are found by commit dates
+
+**Status:** accepted, 2026-12-11.
+
+**Context.** A translation goes stale when its original changes after it. Writers need the list of untranslated and
+stale pages, in CI too, without it ever blocking a change to the English.
+
+**Options.**
+
+- **A hash of the original recorded in the translation's frontmatter.** Exact, but every translator must stamp it,
+  generated pages have no frontmatter, and a stamp copied by mistake hides a stale page.
+- **The last commit dates of the original and of its translation (chosen).** Nothing to maintain: a translation is
+  stale when its original's last commit is later than its own. A generated page compares the files of its `editPath`.
+
+**Consequences.** `nothing-docs i18n` lists both kinds and exits 0 (1 with `--strict`); under GitHub Actions it writes
+warning annotations and a step summary, and the shared CI workflow runs it with `continue-on-error`. It needs history:
+the CI checks out the whole repository (`fetch-depth: 0`), and a shallow clone reports untranslated pages only. A typo
+fixed in the English marks its translations stale until a translator checks them and updates the translation.
 
 ## Dependencies
 

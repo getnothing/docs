@@ -6,7 +6,7 @@ import { CodeBlock } from '../components/code-block.tsx';
 import type { SidebarNode } from '../content/navigation.ts';
 import { useI18n } from '../i18n/context.tsx';
 import { LOCALE_INFO } from '../i18n/locales.ts';
-import { PROJECT_ACCENTS, PROJECTS, projectDescription, type Project } from '../projects.ts';
+import { PROJECT_ACCENTS, PROJECTS, projectDescription, projectHref, type Project } from '../projects.ts';
 import { withBase } from '../url.ts';
 import { UntranslatedNotice } from './DocPage.tsx';
 import type { FeatureIcons } from './page-module.ts';
@@ -256,9 +256,9 @@ function Rack({ site }: { site: SiteData }) {
                   </span>
                   <div className="nd-module-body">
                     <h3>
-                      <a href={project.site ?? project.repo}>{project.name}</a>
+                      <a href={projectHref(project, locale)}>{project.name}</a>
                     </h3>
-                    <p>{inlineCode(projectDescription(project, site.iconCount, LOCALE_INFO[locale].intl))}</p>
+                    <p>{inlineCode(projectDescription(project, site.iconCount, LOCALE_INFO[locale].intl, locale))}</p>
                   </div>
                   <p className="nd-module-meta">
                     {version && <span>{version}</span>}

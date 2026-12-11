@@ -71,17 +71,26 @@ export function siteDataFor(
   };
 }
 
-/** The generated pages of the default locale: other locales show the same modules. */
+/**
+ * The generated pages with a module of their own: the default locale's, and each translation (its own props). A page
+ * shown untranslated uses its original's.
+ */
 const generatedPages = (config: ResolvedConfig, pages: PageEntry[]) =>
-  pages.filter((page) => page.kind === 'generated' && page.locale === config.defaultLocale);
+  pages.filter((page) => page.kind === 'generated' && (page.locale === config.defaultLocale || page.translated));
 
 function moduleFor(config: ResolvedConfig, page: PageEntry, generated: PageEntry[]): string {
   switch (page.kind) {
     case 'content':
     case 'changelog':
       return page.file ?? EMPTY;
-    case 'generated':
-      return `${PREFIX}page/${generated.findIndex((entry) => entry.key === page.key)}`;
+    case 'generated': {
+      const own = generated.findIndex((entry) => entry.route === page.route);
+      const index =
+        own === -1
+          ? generated.findIndex((entry) => entry.key === page.key && entry.locale === config.defaultLocale)
+          : own;
+      return `${PREFIX}page/${index}`;
+    }
     case 'home':
       return config.home?.demo ? resolve(config.root, config.home.demo) : EMPTY;
     case 'not-found':
