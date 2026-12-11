@@ -13,13 +13,15 @@ import { remarkImages } from './images.ts';
 import { remarkLinks } from './links.ts';
 import { remarkTitle } from './title.ts';
 
+// The high-contrast light theme: github-light keywords fall under 4.5:1 on the code background.
+export const SHIKI_THEMES = { light: 'github-light-high-contrast', dark: 'github-dark' } as const;
+
 /** Shiki with a light and a dark theme as CSS variables (`--shiki-light`, `--shiki-dark`), no inline default colour. */
 export function shikiPlugin(): Pluggable {
   return [
     rehypeShiki,
     {
-      // The high-contrast light theme: github-light keywords fall under 4.5:1 on the code background.
-      themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
+      themes: SHIKI_THEMES,
       defaultColor: false,
       lazy: true,
       fallbackLanguage: 'text',

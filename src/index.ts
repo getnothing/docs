@@ -6,6 +6,7 @@ export type {
   HomeConfig,
   HomeFeature,
   NavLink,
+  PagesContext,
   ProjectId,
   ResolvedConfig,
   SidebarGroup,

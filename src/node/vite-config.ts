@@ -23,7 +23,11 @@ export function workDir(config: ResolvedConfig): string {
 }
 
 /** The whole Vite configuration of a site; user Vite configs are not read (v1). */
-export function createViteConfig(config: ResolvedConfig, mode: 'dev' | 'client' | 'ssr'): InlineConfig {
+export function createViteConfig(
+  config: ResolvedConfig,
+  mode: 'dev' | 'client' | 'ssr',
+  options: { serverDir?: string } = {},
+): InlineConfig {
   const routesByFile = new Map<string, string>();
   const plugins: PluginOption[] = [
     { enforce: 'pre', ...mdx({ ...mdxOptions(config, routesByFile), include: /\.mdx?$/ }) },
@@ -40,7 +44,11 @@ export function createViteConfig(config: ResolvedConfig, mode: 'dev' | 'client' 
     plugins,
     resolve: {
       dedupe: ['react', 'react-dom'],
-      alias: { 'storybook/test': packageFile('stubs/storybook-test') },
+      alias: [
+        { find: /^storybook\/test$/, replacement: packageFile('stubs/storybook-test') },
+        // Generated pages import this package's components; the site need not depend on it (ui does not: a cycle).
+        { find: /^@getnothing\/docs$/, replacement: packageFile('index') },
+      ],
     },
     ssr: { noExternal: ['@getnothing/docs'] },
   };
@@ -61,7 +69,7 @@ export function createViteConfig(config: ResolvedConfig, mode: 'dev' | 'client' 
       // Everything is bundled: the site's root need not depend on what @getnothing/docs imports.
       ssr: { noExternal: true },
       build: {
-        outDir: join(workDir(config), 'server'),
+        outDir: options.serverDir ?? join(workDir(config), 'server'),
         emptyOutDir: true,
         ssr: packageFile('app/entry-server'),
         rollupOptions: { output: { entryFileNames: 'entry-server.js' }, onwarn },

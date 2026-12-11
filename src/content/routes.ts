@@ -3,6 +3,7 @@ import { basename, join, relative, sep } from 'node:path';
 
 import { ConfigError } from '../config/resolve.ts';
 import type { GeneratedPage, ResolvedConfig } from '../config/types.ts';
+import { highlight } from '../markdown/highlight.ts';
 import { type Frontmatter, readFrontmatter } from './frontmatter.ts';
 import { lastUpdated } from './git.ts';
 
@@ -166,7 +167,7 @@ export async function collectPages(config: ResolvedConfig): Promise<PageEntry[]>
     add(changelog, relative(config.root, config.changelog));
   }
   if (config.pages) {
-    for (const page of await config.pages({ root: config.root })) {
+    for (const page of await config.pages({ root: config.root, highlight })) {
       add(await generatedPage(config, page), `generated page ${page.module}`);
     }
   }
