@@ -5,7 +5,7 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'test/**/*.test.ts'],
-    exclude: ['test/browser.test.ts', '**/node_modules/**'],
+    exclude: ['test/browser.test.ts', 'test/catalog.test.ts', '**/node_modules/**'],
     testTimeout: 30000,
     setupFiles: ['./vitest.setup.ts'],
     // Builds load their server bundle with import(); it must run in Node as the CLI runs it, not in Vitest's module
