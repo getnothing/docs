@@ -1,6 +1,6 @@
 {
   "name": "@getnothing/docs",
-  "version": "0.2.6",
+  "version": "0.3.0",
   "description": "Documentation sites for getnothing projects: Markdown and MDX prerendered with nothing ui and nothing icons.",
   "keywords": [
     "docs",
