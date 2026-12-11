@@ -47,7 +47,19 @@ the folder holding the config.
       default: "'site'",
       description: 'The nothing ui theme of the whole site.',
     },
-    { name: 'accent', type: 'string', description: 'A CSS colour that replaces `--nt-primary`.' },
+    {
+      name: 'accent',
+      type: 'string',
+      default: "the project's colour",
+      description:
+        "The project's faceplate colour, a hex value: the home's device, the primary action, the header rule and the active marks. The ink on it is picked for contrast. Links and the other buttons keep the theme's `--nt-primary`.",
+    },
+    {
+      name: 'css',
+      type: 'string',
+      description:
+        "A stylesheet loaded after the shell's, for the project's own rules. Put them in `@layer nothing.docs`.",
+    },
   ]}
 />
 
@@ -94,11 +106,27 @@ the folder holding the config.
       description: 'Buttons under the hero. `variant` is `primary` (default) or `secondary`.',
     },
     {
+      name: 'demo',
+      type: 'string',
+      description: "A module whose default export runs live in the hero's device, framed in the project's colour.",
+    },
+    {
       name: 'features',
       type: 'Array<{ title; description; icon? }>',
-      description: 'A grid of features. `icon` is a nothing icons name; an unknown name fails the build.',
+      description:
+        'The parts legend, numbered from 1. `icon` is a nothing icons name; an unknown name fails the build.',
     },
-    { name: 'demo', type: 'string', description: 'A module whose default export is rendered under the hero.' },
+    {
+      name: 'specs',
+      type: 'Array<{ label; value }>',
+      description: 'The spec sheet: real figures only, such as `{ label: "Icons", value: "1,512" }`.',
+    },
+    {
+      name: 'contents',
+      type: 'boolean',
+      default: 'true',
+      description: "The docs' table of contents under the hero, built from the sidebar.",
+    },
     {
       name: 'projectGrid',
       type: 'boolean',
@@ -106,6 +134,34 @@ the folder holding the config.
     },
   ]}
 />
+
+### The demo
+
+The demo is an ordinary React component. Mark the elements the parts legend describes with `data-nd-part="<n>"`,
+the number of their entry in `features`: each one gets a numbered marker, and pointing at either the part or its
+legend entry lights both. Wrap form controls in an element that carries the attribute, since inputs draw no marker.
+
+A `<dl className="nd-readout">` of `<div><dt>…</dt><dd>…</dd></div>` rows is styled as the device's display, for state
+the demo wants to report.
+
+```tsx
+export default function Demo() {
+  const [dark, setDark] = useState(false);
+  return (
+    <>
+      <div data-nd-part="1">
+        <Switch checked={dark} onCheckedChange={setDark} aria-label="Dark" />
+      </div>
+      <dl className="nd-readout" data-nd-part="2">
+        <div>
+          <dt>Mode</dt>
+          <dd>{dark ? 'dark' : 'light'}</dd>
+        </div>
+      </dl>
+    </>
+  );
+}
+```
 
 ## Navigation
 

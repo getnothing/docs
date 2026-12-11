@@ -11,7 +11,9 @@ export function siteData(overrides: Partial<SiteData['config']> = {}): SiteData 
       repoUrl: 'https://github.com/getnothing/ui',
       version: '0.11.0',
       theme: 'site',
-      accent: null,
+      accent: '#2f4bd8',
+      accentForeground: '#ffffff',
+      css: null,
       contentDir: '/repo/docs',
       home: {
         install: 'pnpm add @getnothing/ui',

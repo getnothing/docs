@@ -52,10 +52,13 @@ export function App({ site, route, Page, pageProps, toc, icons }: AppProps) {
         </main>
       </div>
       <footer className="nd-footer">
-        <p>
-          <a href={site.config.repoUrl}>{site.config.repo}</a> · MIT licence · Built with{' '}
-          <a href="https://getnothing.github.io/docs/">nothing docs</a>
-        </p>
+        <div className="nd-footer-inner">
+          <p className="nd-footer-brand">{site.config.title}</p>
+          <p>
+            <a href={site.config.repoUrl}>{site.config.repo}</a> · MIT licence · Built with{' '}
+            <a href="https://getnothing.github.io/docs/">nothing docs</a>
+          </p>
+        </div>
       </footer>
     </div>
   );

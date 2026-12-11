@@ -50,6 +50,7 @@ export async function dev(options: { root: string; port?: number }): Promise<Dev
       base: config.base,
       theme: config.theme,
       accent: config.accent,
+      accentForeground: config.accentForeground,
       css: [],
       preload: [],
       entry: `${config.base}@fs${packageFile('app/entry-client')}`,

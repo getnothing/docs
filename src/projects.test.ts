@@ -2,9 +2,10 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { contrastRatio, readableOn } from './color.ts';
 import type { ProjectId } from './config/types.ts';
 import { findMonorepoRoot, readProjectVersions } from './project-versions.ts';
-import { PROJECTS, projectDescription } from './projects.ts';
+import { PROJECT_ACCENTS, PROJECTS, projectDescription } from './projects.ts';
 
 const IDS: ProjectId[] = [
   'ui',
@@ -51,6 +52,15 @@ describe('PROJECTS', () => {
   test('fills the icon count into descriptions', () => {
     const icons = PROJECTS.find((project) => project.id === 'icons');
     expect(icons && projectDescription(icons, 1512)).toMatch(/^1,512 icons/);
+  });
+});
+
+describe('PROJECT_ACCENTS', () => {
+  test("every project's colour carries text at WCAG AA with its ink", () => {
+    for (const project of PROJECTS) {
+      const accent = PROJECT_ACCENTS[project.id];
+      expect(contrastRatio(accent, readableOn(accent)), project.id).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 

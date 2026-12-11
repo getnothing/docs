@@ -36,6 +36,25 @@ const project = (
   path,
 });
 
+/**
+ * Each project's faceplate colour: the default `accent` of its site. One hue per project, so a reader always knows
+ * which manual they are in.
+ */
+export const PROJECT_ACCENTS: Readonly<Record<ProjectId, string>> = {
+  ui: '#2f4bd8',
+  icons: '#f5c518',
+  cli: '#ff6a1a',
+  mcp: '#7b3fe4',
+  config: '#3ddc97',
+  docs: '#0f8b8d',
+  storybook: '#ff4f8b',
+  skills: '#c2410c',
+  readme: '#64748b',
+  website: '#e5402a',
+  boilerplate: '#0ea5e9',
+  monorepo: '#e5402a',
+};
+
 /** Every getnothing project, in the order the switcher and the org landing show them. */
 export const PROJECTS: readonly Project[] = [
   project(

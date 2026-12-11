@@ -2,6 +2,8 @@ import { existsSync, realpathSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
+import { readableOn } from '../color.ts';
+import { PROJECT_ACCENTS } from '../projects.ts';
 import { normalizeBase } from '../url.ts';
 import type { DocsConfig, ResolvedConfig } from './types.ts';
 
@@ -54,6 +56,7 @@ export async function resolveConfig(
     throw new ConfigError('a site needs a home or content: contentDir and home cannot both be false');
   }
 
+  const accent = config.accent ?? PROJECT_ACCENTS[config.project];
   return {
     root,
     base: normalizeBase(env.PAGES_BASE_PATH),
@@ -64,7 +67,9 @@ export async function resolveConfig(
     repoUrl: `https://github.com/${config.repo}`,
     version: await readVersion(root, config.version),
     theme: config.theme ?? 'site',
-    accent: config.accent ?? null,
+    accent,
+    accentForeground: readableOn(accent),
+    css: config.css === undefined ? null : existingFile(root, config.css, 'css'),
     contentDir,
     home,
     nav: config.nav ?? [],

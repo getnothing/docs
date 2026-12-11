@@ -37,6 +37,8 @@ export function siteDataFor(
       version: config.version,
       theme: config.theme,
       accent: config.accent,
+      accentForeground: config.accentForeground,
+      css: config.css === null ? null : fromRoot(config.css),
       contentDir: config.contentDir === null ? null : fromRoot(config.contentDir),
       home: config.home,
       nav: config.nav,
@@ -115,6 +117,7 @@ export function stylesModule(config: ResolvedConfig): string {
     `import '${require.resolve('@getnothing/ui/styles.css')}';`,
     `import '${require.resolve(`@getnothing/ui/themes/${config.theme}.css`)}';`,
     `import '${packageFile('styles/docs.css')}';`,
+    config.css ? `import '${config.css}';` : '',
     '',
   ]
     .filter(Boolean)
