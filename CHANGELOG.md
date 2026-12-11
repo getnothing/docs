@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.1.5
+
+### Patch Changes
+
+- 0f5a557: The org landing renders inline code in project descriptions; docs and the landing are listed as live
+
 ## 0.1.4
 
 ### Patch Changes
