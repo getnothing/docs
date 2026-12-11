@@ -23,7 +23,9 @@ export async function loadServerEntry(file: string): Promise<ServerEntry> {
 export interface ManifestChunk {
   file: string;
   isEntry?: boolean;
+  isDynamicEntry?: boolean;
   imports?: string[];
+  dynamicImports?: string[];
   css?: string[];
 }
 
@@ -35,7 +37,7 @@ export function isManifest(value: unknown): value is Record<string, ManifestChun
   );
 }
 
-/** The client entry's script, its statically imported chunks (preloaded) and every stylesheet they need. */
+/** The client entry's script, its statically imported chunks (preloaded) and every stylesheet a page may need. */
 export function entryAssets(
   manifest: Record<string, ManifestChunk>,
   base: string,
@@ -45,17 +47,23 @@ export function entryAssets(
   const css = new Set<string>();
   const preload = new Set<string>();
   const seen = new Set<ManifestChunk>();
-  const visit = (chunk: ManifestChunk) => {
+  // Styles come from every chunk a page may load, dynamic ones included (page modules, demos): linked in the HTML,
+  // they paint with the prerendered markup instead of after hydration. Scripts are preloaded for static imports only.
+  const visit = (chunk: ManifestChunk, isStatic: boolean) => {
     if (seen.has(chunk)) return;
     seen.add(chunk);
     for (const file of chunk.css ?? []) css.add(base + file);
     for (const key of chunk.imports ?? []) {
       const imported = manifest[key];
       if (!imported) continue;
-      preload.add(base + imported.file);
-      visit(imported);
+      if (isStatic) preload.add(base + imported.file);
+      visit(imported, isStatic);
+    }
+    for (const key of chunk.dynamicImports ?? []) {
+      const imported = manifest[key];
+      if (imported) visit(imported, false);
     }
   };
-  visit(entry);
+  visit(entry, true);
   return { entry: base + entry.file, css: [...css], preload: [...preload] };
 }

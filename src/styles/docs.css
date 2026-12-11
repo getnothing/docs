@@ -196,11 +196,29 @@
     margin-inline-start: auto;
   }
 
-  /* Phones: the repository link moves to the drawer and the footer. */
+  /* Phones: the repository link moves to the drawer and the footer; a long title shortens rather than overflow. */
   @media (max-width: 30rem) {
     .nd-header-inner {
       gap: var(--nt-space-1);
       padding-inline: var(--nt-space-3);
+    }
+
+    .nd-brand {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      font-size: var(--nt-text-md);
+      text-overflow: ellipsis;
+    }
+
+    .nd-brand::before {
+      display: inline-block;
+      margin-inline-end: var(--nt-space-1-5);
+      vertical-align: -0.05em;
+    }
+
+    .nd-switcher-trigger {
+      flex: none;
     }
 
     .nd-header-actions .nd-repo-link {

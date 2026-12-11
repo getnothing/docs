@@ -52,7 +52,7 @@ export const PROJECT_ACCENTS: Readonly<Record<ProjectId, string>> = {
   readme: '#64748b',
   website: '#e5402a',
   boilerplate: '#0ea5e9',
-  monorepo: '#e5402a',
+  monorepo: '#374151',
 };
 
 /** Every getnothing project, in the order the switcher and the org landing show them. */
