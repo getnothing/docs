@@ -31,7 +31,9 @@ export function CodeBlock({ className, children, ...props }: ComponentProps<'pre
   const label = copied ? 'Copied' : 'Copy code';
   return (
     <div className="nd-code">
-      <pre ref={pre} className={cx('nd-code-pre', className)} {...props}>
+      {/* Focusable, so keyboard users can scroll long lines (WCAG 2.1.1). */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be focusable */}
+      <pre ref={pre} className={cx('nd-code-pre', className)} tabIndex={0} {...props}>
         {children}
       </pre>
       {canCopy && (

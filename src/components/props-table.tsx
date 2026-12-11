@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { TableScroll } from './table-scroll.tsx';
+
 export interface PropRow {
   name: string;
   type: string;
@@ -21,9 +23,9 @@ function inline(text: string): ReactNode[] {
 }
 
 /** The props of a component part: name, type, default and description. */
-export function PropsTable({ rows }: { rows: PropRow[] }) {
+export function PropsTable({ rows, label = 'Props' }: { rows: PropRow[]; label?: string }) {
   return (
-    <div className="nd-table-scroll">
+    <TableScroll label={label}>
       <table className="nd-props">
         <thead>
           <tr>
@@ -49,6 +51,6 @@ export function PropsTable({ rows }: { rows: PropRow[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }

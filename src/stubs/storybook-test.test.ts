@@ -12,10 +12,14 @@ describe('storybook/test stub', () => {
     expect(fn((a: number) => a * 2)(3)).toBe(6);
   });
 
+  test('within() can run at module load; only its queries throw', () => {
+    expect(() => within({})).not.toThrow();
+  });
+
   test('play-only helpers throw', () => {
     for (const helper of [
       () => storyExpect(1),
-      () => within(document.body),
+      () => within({}).getByRole?.('button'),
       () => waitFor(() => {}),
       () => userEvent.click?.(),
     ]) {

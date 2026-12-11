@@ -21,4 +21,5 @@ export { Kbd } from './components/kbd.tsx';
 export { PackageManagerTabs, type PackageManagerTabsProps } from './components/package-manager-tabs.tsx';
 export { PropsTable, type PropRow } from './components/props-table.tsx';
 export { Steps } from './components/steps.tsx';
+export { TableScroll } from './components/table-scroll.tsx';
 export { StoryPreview, type StoryPreviewProps } from './components/story-preview.tsx';

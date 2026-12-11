@@ -104,6 +104,12 @@ describe('build', () => {
     expect(html).toContain('--shiki-light:');
   });
 
+  test('Markdown tables scroll in a focusable region', () => {
+    expect(read(based, 'guides/setup/index.html')).toMatch(
+      /<div class="nd-table-scroll" role="region" aria-label="Table" tabindex="0"><table>/,
+    );
+  });
+
   test('keeps raw HTML in Markdown pages', () => {
     const html = read(based, 'guides/setup/index.html');
     expect(html).toContain('<summary>Raw HTML</summary>');

@@ -12,6 +12,7 @@ import { PackageManagerTabs } from './package-manager-tabs.tsx';
 import { PropsTable } from './props-table.tsx';
 import { Steps } from './steps.tsx';
 import { StoryPreview } from './story-preview.tsx';
+import { TableScroll } from './table-scroll.tsx';
 
 afterEach(() => {
   localStorage.clear();
@@ -263,5 +264,36 @@ describe('server rendering', () => {
     );
     expect(html).toContain('pnpm add x');
     expect(html).toContain('<i>s</i>');
+  });
+});
+
+describe('scrollable regions', () => {
+  test('a code block can take focus, so keyboard users can scroll it', () => {
+    render(
+      <CodeBlock>
+        <code>const a = 1;</code>
+      </CodeBlock>,
+    );
+    expect(screen.getByText('const a = 1;').closest('pre')).toHaveAttribute('tabindex', '0');
+  });
+
+  test('a table scrolls in a named, focusable region', () => {
+    render(
+      <TableScroll label="Props of Button">
+        <table>
+          <tbody>
+            <tr>
+              <td>x</td>
+            </tr>
+          </tbody>
+        </table>
+      </TableScroll>,
+    );
+    expect(screen.getByRole('region', { name: 'Props of Button' })).toHaveAttribute('tabindex', '0');
+  });
+
+  test('a props table is in such a region', () => {
+    render(<PropsTable rows={[{ name: 'size', type: "'sm'", description: 'Size.' }]} />);
+    expect(screen.getByRole('region', { name: 'Props' })).toHaveAttribute('tabindex', '0');
   });
 });

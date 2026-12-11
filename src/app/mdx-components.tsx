@@ -1,4 +1,5 @@
 import * as ui from '@getnothing/ui';
+import type { ComponentProps } from 'react';
 
 import { Callout } from '../components/callout.tsx';
 import { CodeBlock } from '../components/code-block.tsx';
@@ -8,6 +9,7 @@ import { PackageManagerTabs } from '../components/package-manager-tabs.tsx';
 import { PropsTable } from '../components/props-table.tsx';
 import { Steps } from '../components/steps.tsx';
 import { StoryPreview } from '../components/story-preview.tsx';
+import { TableScroll } from '../components/table-scroll.tsx';
 
 // Every component of @getnothing/ui is usable in MDX without an import; helpers such as `cx` are left out.
 const uiComponents = Object.fromEntries(Object.entries(ui).filter(([name]) => /^[A-Z]/.test(name)));
@@ -23,4 +25,9 @@ export const mdxComponents: Record<string, unknown> = {
   Steps,
   StoryPreview,
   pre: CodeBlock,
+  table: (props: ComponentProps<'table'>) => (
+    <TableScroll>
+      <table {...props} />
+    </TableScroll>
+  ),
 };

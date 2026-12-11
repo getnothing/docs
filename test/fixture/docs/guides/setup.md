@@ -6,6 +6,11 @@ The setup guide, in plain Markdown.
 
 Node 26 and pnpm 12.
 
+| Tool | Version |
+| ---- | ------- |
+| Node | 26      |
+| pnpm | 12      |
+
 ## Steps
 
 1. Install.

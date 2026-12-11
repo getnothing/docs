@@ -21,6 +21,8 @@ declare global {
 
 // Project sites reuse these tests: DOCS_SITE_DIR is a built site, DOCS_SITE_BASE its base path.
 const PAGES = (process.env.DOCS_SITE_PAGES ?? '/,/getting-started/').split(',');
+// A word the site's search finds.
+const QUERY = process.env.DOCS_SITE_QUERY ?? 'setup';
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];
 const axeSource = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
 
@@ -91,7 +93,7 @@ describe('accessibility', () => {
     test(`the open search dialog has no axe violation (${scheme})`, async () => {
       const { page } = await open(PAGES[1] ?? '/', { scheme });
       await page.keyboard.press('/');
-      await page.getByRole('combobox').fill('setup');
+      await page.getByRole('combobox').fill(QUERY);
       await page.getByRole('option').first().waitFor();
       expect(await axe(page)).toEqual([]);
       await page.context().close();
