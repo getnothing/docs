@@ -114,6 +114,10 @@ export const PROJECTS: readonly Project[] = [
     'packages/charts',
     true,
     'Accessible charts for nothing ui on our own SVG: server-rendered sparklines, patterns so colour is never the only cue, keyboard data points and a data table.',
+    {
+      fr: 'Des graphiques accessibles pour nothing ui, en SVG maison : sparklines rendues côté serveur, motifs pour que la couleur ne soit jamais le seul repère, points de données au clavier et tableau de données.',
+      es: 'Gráficos accesibles para nothing ui sobre nuestro propio SVG: sparklines renderizadas en el servidor, patrones para que el color nunca sea la única pista, puntos de datos con teclado y una tabla de datos.',
+    },
   ),
   project(
     'config',
