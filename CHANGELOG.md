@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.2.4
+
+### Patch Changes
+
+- 16c42f3: Calmer quotes (a hairline rule instead of a thick side bar), a smoother marker scale, one 2 px radius for small ticks and an 11 px floor for micro labels.
+
 ## 0.2.3
 
 ### Patch Changes
