@@ -139,8 +139,7 @@ src/
 ├── styles/        docs.css, on nothing ui tokens
 └── cli.ts         nothing-docs dev | build | preview
 docs/
-├── site/          this package's own site
-└── DECISIONS.md   architecture decisions
+└── site/          this package's own site
 test/              the fixture site, build and browser tests
 ```
 
