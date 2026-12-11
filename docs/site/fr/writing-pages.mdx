@@ -1,0 +1,187 @@
+---
+description: Le frontmatter, les liens, le code, les encadrés et les composants disponibles en MDX.
+order: 3
+---
+
+# Écrire des pages
+
+Une page est un fichier `.md` ou `.mdx` du dossier de contenu. Les fichiers et dossiers dont le nom commence par `_` ou
+`.` ne sont pas des pages : servez-vous-en pour les fragments.
+
+## Frontmatter
+
+```md
+---
+title: Theming
+description: One CSS file of custom properties.
+order: 2
+sidebar_label: Themes
+hidden: false
+---
+```
+
+| Champ           | Effet                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| `title`         | Le titre de la page. Sans lui, le premier `# heading` est utilisé, puis le nom du fichier.      |
+| `description`   | Affichée sous le titre, dans les résultats de recherche, `llms.txt` et `<meta>`.                |
+| `order`         | La position dans la barre latérale ; les pages qui n’en ont pas viennent en dernier, par titre. |
+| `sidebar_label` | Un libellé plus court pour la barre latérale.                                                   |
+| `hidden`        | Exclue de la barre latérale, du sitemap, de `llms.txt` et de l’index de recherche.              |
+
+Le `# heading` en tête de page est le titre : la mise en page l’affiche, il n’est donc pas rendu deux fois.
+
+## Liens et images
+
+Liez les autres pages par leur fichier, comme sur GitHub : `[Theming](./theming.md)` devient `/theming/` une fois le site
+généré (derrière le chemin de base, s’il y en a un), ancres comprises. Un lien vers un fichier du dépôt qui n’est pas une
+page, comme `../src/button.tsx`, l’ouvre sur GitHub. Les images placées à côté de la page sont intégrées au bundle :
+`![Diagram](./diagram.png)`.
+
+## Code
+
+Les blocs de code délimités sont colorés au build, en clair et en sombre, et reçoivent un bouton de copie.
+
+```tsx
+import { Button } from '@getnothing/ui';
+
+export function Save() {
+  return <Button>Save</Button>;
+}
+```
+
+## Encadrés
+
+Les alertes GitHub deviennent des encadrés, en `.md` comme en `.mdx` :
+
+```md
+> [!WARNING]
+> Changing the theme reloads every stylesheet.
+```
+
+> [!NOTE]
+> Une information utile, même en lecture rapide.
+
+> [!TIP]
+> Une façon meilleure ou plus simple de faire quelque chose.
+
+> [!IMPORTANT]
+> Quelque chose de nécessaire pour réussir.
+
+> [!WARNING]
+> Quelque chose qui demande une attention immédiate.
+
+> [!CAUTION]
+> Le risque que quelque chose tourne mal.
+
+## Composants
+
+En MDX, tous les composants [nothing ui](https://ui.getnothing.dev/) et les composants ci-dessous fonctionnent sans
+import.
+
+### PackageManagerTabs
+
+Une seule commande pour pnpm, npm, yarn et bun. Le choix du lecteur s’applique à tous les blocs et il est mémorisé.
+
+```mdx
+<PackageManagerTabs command="add" args="@getnothing/ui" />
+```
+
+<PackageManagerTabs command="add" args="@getnothing/ui" />
+
+### CodeGroup
+
+Plusieurs blocs de code, répartis dans des onglets.
+
+````mdx
+<CodeGroup titles={['Claude Code', 'Codex']}>
+
+```sh
+claude mcp add nothing -- npx @getnothing/mcp
+```
+
+```sh
+codex mcp add nothing -- npx @getnothing/mcp
+```
+
+</CodeGroup>
+````
+
+<CodeGroup titles={['Claude Code', 'Codex']}>
+
+```sh
+claude mcp add nothing -- npx @getnothing/mcp
+```
+
+```sh
+codex mcp add nothing -- npx @getnothing/mcp
+```
+
+</CodeGroup>
+
+### Steps
+
+Une procédure numérotée : chaque titre `###` et ce qui le suit forment une étape. [Bien démarrer](./getting-started.mdx)
+l’utilise.
+
+### Kbd et Callout
+
+<Kbd>⌘K</Kbd> ouvre la recherche. `<Callout type="tip" title="Shortcut">` est le composant qui se cache derrière les
+encadrés, pour un titre personnalisé :
+
+<Callout type="tip" title="Raccourci">
+  Appuyez sur <Kbd>/</Kbd> n’importe où pour lancer une recherche.
+</Callout>
+
+### nothing ui
+
+<div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+  <Button>Primary</Button>
+  <Button variant="outline" tone="neutral">
+    Outline
+  </Button>
+  <Badge tone="success">Badge</Badge>
+</div>
+
+## Traductions
+
+Avec `locales` dans la configuration, une traduction est le même fichier, placé dans un dossier qui porte le nom de sa
+langue :
+
+```text
+docs/site/
+  getting-started.mdx        /getting-started/      English, the default locale
+  fr/getting-started.mdx     /fr/getting-started/   its French translation
+  es/                        /es/getting-started/   no file yet: the English page, with a notice
+```
+
+- Chaque page existe dans chaque langue. Tant qu’elle n’est pas traduite, une page affiche le contenu de la langue par
+  défaut avec un avis « pas encore traduite », indique l’original aux moteurs de recherche (`canonical`) et reste hors
+  du sitemap et du `llms.txt` de cette langue. Ses liens mènent toujours aux pages dans la langue du lecteur.
+- Le chemin d’une traduction sous `fr/` doit correspondre à celui de son original : un fichier sans original fait
+  échouer le build.
+- Les liens entre pages restent dans la langue du lecteur : `[Setup](./guides/setup.md)` dans `fr/getting-started.mdx`
+  mène à `/fr/guides/setup/`, que la page soit traduite ou non. Les fichiers placés à côté de l’original, comme les
+  images, s’atteignent avec `../`.
+- Le frontmatter est propre à chaque fichier : donnez à la traduction ses propres `title`, `description` et
+  `sidebar_label`.
+
+L’en-tête liste les langues sous forme de liens vers la page courante dans chacune. Rien ne redirige selon la langue du
+lecteur : son choix est seulement mémorisé pour lui proposer, sur `/`, l’accueil dans la langue qu’il a choisie.
+
+### Ce qu’il reste à traduire
+
+```sh
+pnpm nothing-docs i18n
+```
+
+Liste, pour chaque langue, les pages qu’elle n’a pas traduites et celles qui sont périmées : les traductions dont
+l’original a changé après elles, d’après la date du dernier commit de chaque fichier. Une page générée compare les
+fichiers de son `editPath`.
+
+La commande ne fait qu’avertir : elle sort avec 0, ou avec 1 sous `--strict`. Sous GitHub Actions, elle écrit aussi un
+avertissement par page et un résumé de l’exécution ; le workflow de CI partagé la lance sur chaque pull request d’un
+projet qui a un site. Elle a besoin de l’historique du dépôt : dans un clone superficiel, elle ne liste que les pages
+non traduites.
+
+Les sites getnothing suivent un même [glossaire de traduction](https://github.com/getnothing/docs/blob/main/docs/i18n-glossary.md) :
+registre, vocabulaire, typographie.

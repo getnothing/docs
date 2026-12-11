@@ -1,0 +1,62 @@
+---
+description: Publiez le site sur GitHub Pages avec le workflow réutilisable que partagent les dépôts getnothing.
+order: 5
+---
+
+# Déployer
+
+Les dépôts getnothing publient leur site avec le workflow Pages réutilisable de
+[getnothing/config](https://github.com/getnothing/config). En mode docs, il récupère le dépôt avec tout son historique
+(les pages affichent la date de leur dernier commit), compile les paquets, lance la `command` facultative, puis
+`nothing-docs build` avec `PAGES_BASE_PATH` défini sur le chemin du site.
+
+```yaml
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  pages:
+    uses: getnothing/config/.github/workflows/package-pages.yml@main
+    with:
+      path: packages/ui
+      filter: '@getnothing/ui'
+      docs: true
+```
+
+| Entrée    | Mode docs                                                              |
+| --------- | ---------------------------------------------------------------------- |
+| `path`    | Le dossier du dépôt dans le monorepo ; il contient `docs.config.ts`.   |
+| `filter`  | Les paquets à compiler d’abord, avec leurs dépendances.                |
+| `docs`    | `true` génère le site avec nothing docs.                               |
+| `command` | Facultative, lancée avant le build depuis le dossier du dépôt.         |
+| `output`  | Où le site est écrit, relativement au dépôt (par défaut `dist/site`).  |
+| `extra`   | Un dossier copié par-dessus le site généré, p. ex. un build Storybook. |
+
+## Domaine et chemin de base
+
+Chaque site getnothing a son propre domaine : la page d’accueil de l’organisation sur `getnothing.dev`, chaque projet sur
+un sous-domaine (`ui.getnothing.dev`, `docs.getnothing.dev`, …). Les réglages Pages du dépôt contiennent le domaine
+personnalisé : le workflow génère donc le site avec un `PAGES_BASE_PATH` vide, et le site est servi depuis `/`. Les URL
+absolues de `sitemap.xml` et `llms.txt` utilisent par défaut le domaine du projet ; définissez
+[`siteUrl`](./configuration.mdx) pour tout autre domaine.
+
+Sans domaine personnalisé, GitHub Pages sert un site de projet sous `/<repo>/` et le workflow définit
+`PAGES_BASE_PATH=/<repo>`. Chaque lien, script et feuille de style passe par le chemin de base : un même build ne peut
+donc pas servir deux chemins. Générez le site avec le chemin de base qu’il aura.
+
+```sh
+nothing-docs build                       # served from /
+PAGES_BASE_PATH=/ui nothing-docs build   # served from /ui/
+PAGES_BASE_PATH=/ui nothing-docs preview
+```
+
+## Vérifications
+
+Le build échoue sur un lien vers une page manquante, un fichier statique qui entre en collision avec un fichier généré,
+un champ de frontmatter invalide, une route servie par deux pages ou une icône inconnue dans `features`. Chaque message
+nomme le fichier en cause.
+
+Les traductions manquantes ou périmées ne le font jamais échouer : le workflow de CI partagé les liste en
+avertissement, avec [`nothing-docs i18n`](./writing-pages.mdx#ce-quil-reste-à-traduire).

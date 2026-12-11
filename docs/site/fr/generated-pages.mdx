@@ -1,0 +1,120 @@
+---
+description: Des pages produites par du code, comme une référence d’API pour chaque composant.
+order: 4
+---
+
+# Pages générées
+
+Certaines pages sont des données, pas de la prose : une page par composant, construite à partir de ses métadonnées et de
+ses stories. `pages()` dans la configuration les renvoie.
+
+```ts
+import { readdirSync } from 'node:fs';
+
+export default defineConfig({
+  // …
+  pages: ({ root }) =>
+    readdirSync(`${root}/src/components`).map((name) => ({
+      route: `/components/${name}/`,
+      title: name,
+      module: 'site/component-page.tsx',
+      imports: {
+        meta: `src/components/${name}/${name}.meta.ts`,
+        stories: `src/components/${name}/${name}.stories.tsx`,
+      },
+      props: { name },
+      sidebar: { group: 'Components' },
+    })),
+});
+```
+
+## GeneratedPage
+
+<PropsTable
+  rows={[
+    {
+      name: 'route',
+      type: 'string',
+      required: true,
+      description: 'L’URL, avec une barre oblique finale. Une collision avec une autre page fait échouer le build.',
+    },
+    { name: 'title', type: 'string', required: true, description: 'Titre de la page.' },
+    { name: 'description', type: 'string', description: 'Comme dans le frontmatter.' },
+    {
+      name: 'module',
+      type: 'string',
+      required: true,
+      description: 'Chemin depuis la racine ; son export par défaut rend la page.',
+    },
+    {
+      name: 'imports',
+      type: 'Record<string, string>',
+      description: 'Chaque chemin est importé comme espace de noms et passé dans la prop du même nom.',
+    },
+    { name: 'props', type: 'Record<string, unknown>', description: 'Props JSON passées à la page.' },
+    {
+      name: 'sidebar',
+      type: '{ group?; order?; label? } | false',
+      description: 'La place de la page dans la barre latérale, ou `false` pour l’en exclure.',
+    },
+    { name: 'toc', type: 'TocItem[]', description: 'Les entrées « Sur cette page » : `{ id, text, depth: 2 | 3 }`.' },
+    { name: 'editPath', type: 'string', description: 'Le fichier qu’un lien « Modifier sur GitHub » doit ouvrir.' },
+    {
+      name: 'locale',
+      type: "'en' | 'fr' | 'es'",
+      default: 'defaultLocale',
+      description:
+        'La langue de la page. La page d’une autre langue traduit celle de la langue par défaut sur la même `route`.',
+    },
+  ]}
+/>
+
+Le module de page est un composant React. Il s’affiche dans la mise en page, sous le titre :
+
+```tsx
+import { PropsTable, StoryPreview } from '@getnothing/docs';
+
+export default function ComponentPage({ meta, stories }) {
+  return (
+    <>
+      <p>{meta.description}</p>
+      <h2 id="example">Example</h2>
+      <StoryPreview stories={stories} name="Default" />
+      <h2 id="props">Props</h2>
+      <PropsTable rows={meta.props} />
+    </>
+  );
+}
+```
+
+## Dans d’autres langues
+
+Sur un site avec `locales`, `pages()` reçoit aussi `locales` et `defaultLocale`. Renvoyez la page une fois par langue
+dans laquelle elle est traduite, avec la même `route` et sa `locale` : le build la sert sous le préfixe de cette langue
+(`/fr/components/button/`), comme une traduction. Une langue pour laquelle vous ne renvoyez aucune page affiche celle de
+la langue par défaut, avec une notice « pas encore traduite ».
+
+```ts
+pages: ({ locales }) =>
+  locales.map((locale) => ({
+    route: '/components/button/',
+    locale,
+    title: 'Button',
+    module: 'site/component-page.tsx',
+    props: { text: words[locale] },
+    sidebar: { group: groupLabel[locale] },
+    editPath: locale === 'en' ? 'src/button.meta.ts' : `src/button.meta.${locale}.ts`,
+  })),
+```
+
+Le module de la page lit la langue du lecteur avec `useI18n()` de `@getnothing/docs`, pour les mots qu’il écrit
+lui-même. Donnez à la page de chaque langue l’`editPath` du fichier d’où viennent ses mots :
+[`nothing-docs i18n`](./writing-pages.mdx#ce-quil-reste-à-traduire) compare ces fichiers pour repérer une traduction
+périmée.
+
+## StoryPreview
+
+`StoryPreview` rend une story Storybook (CSF 3) en dehors de Storybook : les `args` de la meta et de la story fusionnés,
+le `render` de la story ou de la meta, ou le `component` de la meta, à l’intérieur des `decorators` de la story puis de
+la meta. Les fonctions `play` ne s’exécutent jamais, et `storybook/test` est résolu vers un bouchon : `fn()` fonctionne
+donc dans les `args`.

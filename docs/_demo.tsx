@@ -10,6 +10,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 
 import { contrastRatio, DARK_INK, readableOn } from '../src/color.ts';
 import type { ProjectId, ThemeName } from '../src/config/types.ts';
+import { useI18n } from '../src/i18n/context.tsx';
 import { PROJECT_ACCENTS } from '../src/projects.ts';
 
 import './_demo.css';
@@ -17,6 +18,62 @@ import './_demo.css';
 const THEMES: ThemeName[] = ['site', 'neutral', 'editorial', 'neo-brutalist'];
 /** A few projects' faceplate colours; `docs` is this site's default. */
 const SWATCHES: ProjectId[] = ['docs', 'ui', 'icons', 'cli', 'mcp', 'config'];
+
+// The console's words in each language. The docs.config.ts excerpt is code and stays English, comments included.
+const en = {
+  accent: 'Accent',
+  dark: 'Dark',
+  theme: 'Theme',
+  mode: (dark: boolean): string => (dark ? 'dark' : 'light'),
+  preview: (theme: string, mode: string, accent: string) =>
+    `The home of nothing docs in the ${theme} theme, ${mode}, accent ${accent}`,
+  docs: 'Docs',
+  releases: 'Releases',
+  tagline: 'Documentation sites for every getnothing project.',
+  getStarted: 'Get started',
+  live: 'Live',
+  ink: 'Ink',
+  inkTone: (dark: boolean): string => (dark ? 'dark' : 'light'),
+  contrast: 'Contrast',
+  modeLabel: 'Mode',
+};
+type Copy = typeof en;
+
+const fr: Copy = {
+  accent: 'Accent',
+  dark: 'Sombre',
+  theme: 'Thème',
+  mode: (dark) => (dark ? 'sombre' : 'clair'),
+  preview: (theme, mode, accent) => `L’accueil de nothing docs avec le thème ${theme}, ${mode}, accent ${accent}`,
+  docs: 'Documentation',
+  releases: 'Versions',
+  tagline: 'Des sites de documentation pour chaque projet getnothing.',
+  getStarted: 'Bien démarrer',
+  live: 'Direct',
+  ink: 'Encre',
+  inkTone: (dark) => (dark ? 'sombre' : 'claire'),
+  contrast: 'Contraste',
+  modeLabel: 'Mode',
+};
+
+const es: Copy = {
+  accent: 'Acento',
+  dark: 'Oscuro',
+  theme: 'Tema',
+  mode: (dark) => (dark ? 'oscuro' : 'claro'),
+  preview: (theme, mode, accent) => `El inicio de nothing docs con el tema ${theme}, ${mode}, acento ${accent}`,
+  docs: 'Documentación',
+  releases: 'Versiones',
+  tagline: 'Sitios de documentación para cada proyecto de getnothing.',
+  getStarted: 'Primeros pasos',
+  live: 'En vivo',
+  ink: 'Tinta',
+  inkTone: (dark) => (dark ? 'oscura' : 'clara'),
+  contrast: 'Contraste',
+  modeLabel: 'Modo',
+};
+
+const COPY = { en, fr, es };
 
 type Plate = CSSProperties & Record<'--docs-demo-accent' | '--docs-demo-ink', string>;
 
@@ -43,6 +100,7 @@ function Line({ name, value, fallback }: { name: string; value: string; fallback
 }
 
 export default function Demo() {
+  const copy = COPY[useI18n().locale];
   const [project, setProject] = useState<ProjectId>('docs');
   const [theme, setTheme] = useState<ThemeName>('site');
   const [dark, setDark] = useState(false);
@@ -66,7 +124,7 @@ export default function Demo() {
     >
       <div className="docs-demo-controls">
         <fieldset data-nd-part="1" className="docs-demo-swatches">
-          <legend className="docs-demo-hidden">Accent</legend>
+          <legend className="docs-demo-hidden">{copy.accent}</legend>
           {SWATCHES.map((id) => {
             const swatch: CSSProperties & Record<'--docs-demo-swatch', string> = {
               '--docs-demo-swatch': PROJECT_ACCENTS[id],
@@ -90,10 +148,10 @@ export default function Demo() {
         </fieldset>
         <div data-nd-part="2" className="docs-demo-mode">
           <Switch id="docs-demo-dark" checked={dark} onCheckedChange={setDark} size="sm" />
-          <label htmlFor="docs-demo-dark">Dark</label>
+          <label htmlFor="docs-demo-dark">{copy.dark}</label>
         </div>
         <div data-nd-part="3" className="docs-demo-themes">
-          <TabsList aria-label="Theme">
+          <TabsList aria-label={copy.theme}>
             {THEMES.map((name) => (
               <TabsTrigger key={name} value={name}>
                 {name}
@@ -112,21 +170,21 @@ export default function Demo() {
               data-nt-mode={dark ? 'dark' : 'light'}
               style={plate}
               role="img"
-              aria-label={`The home of nothing docs in the ${name} theme, ${dark ? 'dark' : 'light'}, accent ${accent}`}
+              aria-label={copy.preview(name, copy.mode(dark), accent)}
             >
               <div className="docs-demo-header">
                 <span className="docs-demo-brand">nothing docs</span>
-                <span className="docs-demo-nav">Docs</span>
-                <span className="docs-demo-nav">Releases</span>
+                <span className="docs-demo-nav">{copy.docs}</span>
+                <span className="docs-demo-nav">{copy.releases}</span>
               </div>
               <div className="docs-demo-hero">
                 <div className="docs-demo-copy">
                   <span className="docs-demo-title">nothing docs</span>
-                  <span className="docs-demo-tagline">Documentation sites for every getnothing project.</span>
-                  <span className="docs-demo-key">Get started</span>
+                  <span className="docs-demo-tagline">{copy.tagline}</span>
+                  <span className="docs-demo-key">{copy.getStarted}</span>
                 </div>
                 <div className="docs-demo-device">
-                  <span className="docs-demo-bar">Live</span>
+                  <span className="docs-demo-bar">{copy.live}</span>
                   <span className="docs-demo-screen">
                     <span />
                     <span />
@@ -164,22 +222,22 @@ export default function Demo() {
 
         <dl className="nd-readout" data-nd-part="6" aria-live="polite">
           <div>
-            <dt>Accent</dt>
+            <dt>{copy.accent}</dt>
             <dd>{accent}</dd>
           </div>
           <div>
-            <dt>Ink</dt>
+            <dt>{copy.ink}</dt>
             <dd>
-              {ink} ({ink === DARK_INK ? 'dark' : 'light'})
+              {ink} ({copy.inkTone(ink === DARK_INK)})
             </dd>
           </div>
           <div>
-            <dt>Contrast</dt>
+            <dt>{copy.contrast}</dt>
             <dd>{contrastRatio(accent, ink).toFixed(2)}:1</dd>
           </div>
           <div>
-            <dt>Mode</dt>
-            <dd>{dark ? 'dark' : 'light'}</dd>
+            <dt>{copy.modeLabel}</dt>
+            <dd>{copy.mode(dark)}</dd>
           </div>
         </dl>
       </div>
