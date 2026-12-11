@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import { readableOn } from '../color.ts';
+import { isLocale, LOCALES, type Locale } from '../i18n/locales.ts';
 import { PROJECT_ACCENTS, projectOrigin } from '../projects.ts';
 import { normalizeBase } from '../url.ts';
 import type { DocsConfig, ResolvedConfig } from './types.ts';
@@ -26,6 +27,38 @@ async function readVersion(root: string, version: DocsConfig['version']): Promis
   const value = typeof parsed === 'object' && parsed !== null && 'version' in parsed ? parsed.version : undefined;
   if (typeof value !== 'string') throw new ConfigError(`${version.from} has no "version" string`);
   return value;
+}
+
+function resolveLocales(config: DocsConfig): Pick<ResolvedConfig, 'locales' | 'defaultLocale' | 'translations'> {
+  const supported = LOCALES.join(', ');
+  const listed: unknown[] = config.locales ?? [config.defaultLocale ?? 'en'];
+  const defaultLocale: unknown = config.defaultLocale ?? 'en';
+  if (listed.length === 0) throw new ConfigError('locales must list at least one language');
+  const locales: Locale[] = [];
+  for (const locale of listed) {
+    if (!isLocale(locale))
+      throw new ConfigError(`locales: unknown locale ${JSON.stringify(locale)} (supported: ${supported})`);
+    if (locales.includes(locale)) throw new ConfigError(`locales lists "${locale}" twice`);
+    locales.push(locale);
+  }
+  if (!isLocale(defaultLocale) || !locales.includes(defaultLocale)) {
+    throw new ConfigError(
+      `defaultLocale ${JSON.stringify(defaultLocale)} is not one of locales (${locales.join(', ')})`,
+    );
+  }
+  const translations = config.translations ?? {};
+  for (const key of Object.keys(translations)) {
+    if (!isLocale(key) || !locales.includes(key) || key === defaultLocale) {
+      throw new ConfigError(
+        `translations.${key}: not one of the site's other locales (${locales.filter((locale) => locale !== defaultLocale).join(', ') || 'none'})`,
+      );
+    }
+  }
+  return {
+    locales: [defaultLocale, ...locales.filter((locale) => locale !== defaultLocale)],
+    defaultLocale,
+    translations,
+  };
 }
 
 /** Validates a config against the repository at `root` and fills in every default. */
@@ -80,5 +113,6 @@ export async function resolveConfig(
     llms: config.llms ?? true,
     editBranch: config.editBranch ?? 'main',
     siteUrl: (config.siteUrl ?? projectOrigin(config.project)).replace(/\/+$/, ''),
+    ...resolveLocales(config),
   };
 }

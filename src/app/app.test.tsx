@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
-import { act, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 
+import { Callout } from '../components/callout.tsx';
 import { PROJECTS } from '../projects.ts';
 import { App } from './App.tsx';
 import { mdxComponents } from './mdx-components.tsx';
-import { Content, siteData } from './test-utils.tsx';
+import { Content, multilingualSiteData, siteData } from './test-utils.tsx';
 import { themeScript } from './theme-script.ts';
 import { Toc } from './Toc.tsx';
 
@@ -379,3 +380,140 @@ describe('server rendering', () => {
     expect(html).toContain('nd-main');
   });
 });
+
+describe('languages', () => {
+  const multilingual = () => renderApp('/fr/getting-started/', multilingualSiteData());
+
+  test('the switcher links the current page in every language, the current one marked', () => {
+    multilingual();
+    const switcher = screen.getAllByRole('navigation', { name: 'Langue' })[0];
+    if (!switcher) throw new Error('no language switcher');
+    const links = within(switcher).getAllByRole('link');
+    expect(
+      links.map((link) => [
+        link.textContent,
+        link.getAttribute('href'),
+        link.getAttribute('lang'),
+        link.getAttribute('hreflang'),
+      ]),
+    ).toEqual([
+      ['EN English', '/ui/getting-started/', 'en', 'en'],
+      ['FR Français', '/ui/fr/getting-started/', 'fr', 'fr'],
+      ['ES Español', '/ui/es/getting-started/', 'es', 'es'],
+    ]);
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([null, 'page', null]);
+  });
+
+  test('remembers the choice for the landing hint only', async () => {
+    const user = userEvent.setup();
+    multilingual();
+    const switcher = screen.getAllByRole('navigation', { name: 'Langue' })[0];
+    if (!switcher) throw new Error('no language switcher');
+    const spanish = within(switcher).getByRole('link', { name: /Español/ });
+    spanish.addEventListener('click', (event) => event.preventDefault());
+    await user.click(spanish);
+    expect(localStorage.getItem('nd-locale')).toBe('es');
+  });
+
+  test('a single-language site has no switcher', () => {
+    renderApp('/getting-started/');
+    expect(screen.queryByRole('navigation', { name: 'Language' })).toBeNull();
+  });
+
+  test('the shell speaks the page language', () => {
+    multilingual();
+    expect(screen.getByRole('link', { name: 'Aller au contenu' })).toBeInTheDocument();
+    expect(screen.getAllByRole('navigation', { name: 'Documentation' }).length).toBeGreaterThan(0);
+    expect(screen.getByText('Modifier sur GitHub')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Bien démarrer' })).toBeInTheDocument();
+  });
+
+  test('dates are written for the locale', () => {
+    multilingual();
+    expect(screen.getByText('1 déc. 2026')).toBeInTheDocument();
+    cleanupAndRender('/es/getting-started/');
+    expect(screen.getByText('1 dic 2026')).toBeInTheDocument();
+  });
+
+  test('a page without a translation says so and keeps its language on the content', () => {
+    renderApp('/es/getting-started/', multilingualSiteData());
+    expect(screen.getByRole('note')).toHaveTextContent('Esta página aún no está traducida: se muestra en inglés.');
+    expect(screen.getByRole('article')).toHaveAttribute('lang', 'en');
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toBeInTheDocument();
+  });
+
+  test("the content's components keep the content's language", () => {
+    const Tip = () => <Callout type="tip">x</Callout>;
+    const site = multilingualSiteData();
+    render(<App site={site} route="/es/getting-started/" Page={Tip} pageProps={{}} toc={[]} />);
+    expect(screen.getByRole('note', { name: 'Tip' })).toBeInTheDocument();
+    cleanup();
+    render(<App site={site} route="/fr/getting-started/" Page={Tip} pageProps={{}} toc={[]} />);
+    expect(screen.getByRole('note', { name: 'Astuce' })).toBeInTheDocument();
+  });
+
+  test('a translated page has no notice and no content language of its own', () => {
+    multilingual();
+    expect(screen.queryByText(/pas encore traduite/)).toBeNull();
+    expect(screen.getByRole('article')).not.toHaveAttribute('lang');
+  });
+
+  test("the sidebar, the brand and the nav lead to the locale's pages", () => {
+    multilingual();
+    expect(screen.getByRole('link', { name: 'nothing ui' })).toHaveAttribute('href', '/ui/fr/');
+    const sidebar = screen.getAllByRole('navigation', { name: 'Documentation' })[0];
+    if (!sidebar) throw new Error('no sidebar');
+    expect(within(sidebar).getByRole('link', { name: 'Getting started' })).toHaveAttribute(
+      'href',
+      '/ui/fr/getting-started/',
+    );
+    expect(screen.getByRole('link', { name: 'Suivant\u00a0: Popover' })).toHaveAttribute(
+      'href',
+      '/ui/fr/components/popover/',
+    );
+  });
+
+  test("the home uses the locale's text, and the hint on / offers the remembered language", async () => {
+    localStorage.setItem('nd-locale', 'fr');
+    renderApp('/', multilingualSiteData());
+    const hint = await screen.findByRole('complementary', { name: 'Langue' });
+    expect(hint).toHaveAttribute('lang', 'fr');
+    expect(within(hint).getByRole('link', { name: 'La lire en français' })).toHaveAttribute('href', '/ui/fr/');
+    await userEvent.setup().click(within(hint).getByRole('button', { name: 'Ignorer' }));
+    expect(screen.queryByRole('complementary', { name: 'Langue' })).toBeNull();
+    expect(localStorage.getItem('nd-locale')).toBe('en');
+  });
+
+  test('no hint without a remembered choice, nor away from /', () => {
+    renderApp('/', multilingualSiteData());
+    expect(screen.queryByText(/existe aussi en français/)).toBeNull();
+    localStorage.setItem('nd-locale', 'fr');
+    cleanupAndRender('/getting-started/');
+    expect(screen.queryByText(/existe aussi en français/)).toBeNull();
+  });
+
+  test('a translated home shows its tagline; an untranslated one the notice', () => {
+    renderApp('/fr/', multilingualSiteData());
+    expect(screen.getByText('Des composants React accessibles.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Pièces' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/ui/fr/getting-started/');
+    expect(screen.getByRole('link', { name: 'Storybook' })).toHaveAttribute(
+      'href',
+      'https://storybook.getnothing.dev/',
+    );
+    cleanupAndRender('/es/');
+    expect(screen.getByText(/aún no está traducida/)).toBeInTheDocument();
+    expect(screen.getByText('Accessible React components.').closest('[lang]')).toHaveAttribute('lang', 'en');
+  });
+
+  test('the 404 of a locale links its home', () => {
+    renderApp('/fr/404/', multilingualSiteData());
+    expect(screen.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Retour à l’accueil' })).toHaveAttribute('href', '/ui/fr/');
+  });
+});
+
+function cleanupAndRender(route: string) {
+  cleanup();
+  renderApp(route, multilingualSiteData());
+}

@@ -9,7 +9,8 @@ import { ConfigError } from '../config/resolve.ts';
 import type { GeneratedPage, ProjectId, ResolvedConfig } from '../config/types.ts';
 import type { SidebarNode } from '../content/navigation.ts';
 import { collectPages, type PageEntry } from '../content/routes.ts';
-import { buildSidebar } from '../content/sidebar.ts';
+import { buildSidebars } from '../content/sidebar.ts';
+import type { Locale } from '../i18n/locales.ts';
 import { findMonorepoRoot, readProjectVersions } from '../project-versions.ts';
 import { packageFile } from './paths.ts';
 
@@ -21,7 +22,7 @@ const EMPTY = `${PREFIX}empty`;
 export function siteDataFor(
   config: ResolvedConfig,
   pages: PageEntry[],
-  sidebar: SidebarNode[],
+  sidebars: Partial<Record<Locale, SidebarNode[]>>,
   versions: Partial<Record<ProjectId, string>>,
   iconCount: number,
 ): SiteData {
@@ -48,10 +49,17 @@ export function siteDataFor(
       llms: config.llms,
       editBranch: config.editBranch,
       siteUrl: config.siteUrl,
+      locales: config.locales,
+      defaultLocale: config.defaultLocale,
+      translations: config.translations,
     },
-    sidebar,
-    pages: pages.map(({ route, kind, title, description, editUrl, updated }) => ({
+    sidebar: sidebars[config.defaultLocale] ?? [],
+    sidebars,
+    pages: pages.map(({ route, locale, key, translated, kind, title, description, editUrl, updated }) => ({
       route,
+      locale,
+      key,
+      translated,
       kind,
       title,
       description,
@@ -63,13 +71,17 @@ export function siteDataFor(
   };
 }
 
-function moduleFor(config: ResolvedConfig, page: PageEntry, generatedIndex: number): string {
+/** The generated pages of the default locale: other locales show the same modules. */
+const generatedPages = (config: ResolvedConfig, pages: PageEntry[]) =>
+  pages.filter((page) => page.kind === 'generated' && page.locale === config.defaultLocale);
+
+function moduleFor(config: ResolvedConfig, page: PageEntry, generated: PageEntry[]): string {
   switch (page.kind) {
     case 'content':
     case 'changelog':
       return page.file ?? EMPTY;
     case 'generated':
-      return `${PREFIX}page/${generatedIndex}`;
+      return `${PREFIX}page/${generated.findIndex((entry) => entry.key === page.key)}`;
     case 'home':
       return config.home?.demo ? resolve(config.root, config.home.demo) : EMPTY;
     case 'not-found':
@@ -79,9 +91,8 @@ function moduleFor(config: ResolvedConfig, page: PageEntry, generatedIndex: numb
 
 /** `export const routes = { '/route/': () => import('…'), … }`: one lazy import per page. */
 export function routesModule(config: ResolvedConfig, pages: PageEntry[]): string {
-  let generated = -1;
+  const generated = generatedPages(config, pages);
   const lines = pages.map((page) => {
-    if (page.kind === 'generated') generated += 1;
     const module = moduleFor(config, page, generated);
     return `  ${JSON.stringify(page.route)}: () => import(${JSON.stringify(module)}),`;
   });
@@ -145,7 +156,11 @@ async function readIconMetadata(): Promise<Array<{ name: string; componentName: 
  */
 export function iconsModule(config: ResolvedConfig, metadata: Array<{ name: string; componentName: string }>): string {
   const byName = new Map(metadata.map((icon) => [icon.name, icon.componentName]));
-  const names = [...new Set((config.home?.features ?? []).flatMap((feature) => (feature.icon ? [feature.icon] : [])))];
+  const features = [
+    ...(config.home?.features ?? []),
+    ...Object.values(config.translations).flatMap((translation) => translation.home?.features ?? []),
+  ];
+  const names = [...new Set(features.flatMap((feature) => (feature.icon ? [feature.icon] : [])))];
   const unknown = names.filter((name) => !byName.has(name));
   if (unknown.length > 0)
     throw new ConfigError(`home.features: unknown icon ${unknown.map((name) => `"${name}"`).join(', ')}`);
@@ -159,7 +174,7 @@ export function iconsModule(config: ResolvedConfig, metadata: Array<{ name: stri
 
 interface State {
   pages: PageEntry[];
-  sidebar: SidebarNode[];
+  sidebars: Partial<Record<Locale, SidebarNode[]>>;
   versions: Partial<Record<ProjectId, string>>;
   icons: Array<{ name: string; componentName: string }>;
 }
@@ -174,14 +189,16 @@ export function nothingDocsPlugin(config: ResolvedConfig, routesByFile = new Map
   const compute = async (): Promise<State> => {
     const pages = await collectPages(config);
     routesByFile.clear();
+    // A translation's file gives its own route; a page shown untranslated keeps its file's route in the default locale.
     for (const page of pages) {
-      if (page.file && (page.kind === 'content' || page.kind === 'changelog')) routesByFile.set(page.file, page.route);
+      if (page.file && page.translated && (page.kind === 'content' || page.kind === 'changelog'))
+        routesByFile.set(page.file, page.route);
     }
     const [versions, icons] = await Promise.all([
       readProjectVersions(findMonorepoRoot(config.root)),
       readIconMetadata(),
     ]);
-    return { pages, sidebar: buildSidebar(pages, config.sidebar), versions, icons };
+    return { pages, sidebars: buildSidebars(config, pages), versions, icons };
   };
   const current = () => (state ??= compute());
 
@@ -209,13 +226,13 @@ export function nothingDocsPlugin(config: ResolvedConfig, routesByFile = new Map
       const name = id.slice(RESOLVED.length);
       if (name === 'styles') return stylesModule(config);
       if (name === 'empty') return 'export default function Empty() { return null; }\n';
-      const { pages, sidebar, versions, icons } = await current();
+      const { pages, sidebars, versions, icons } = await current();
       if (name === 'icons') return iconsModule(config, icons);
       if (name === 'site')
-        return `export default ${JSON.stringify(siteDataFor(config, pages, sidebar, versions, icons.length))};\n`;
+        return `export default ${JSON.stringify(siteDataFor(config, pages, sidebars, versions, icons.length))};\n`;
       if (name === 'routes') return routesModule(config, pages);
       if (name.startsWith('page/')) {
-        const generated = pages.filter((page) => page.kind === 'generated')[Number(name.slice('page/'.length))];
+        const generated = generatedPages(config, pages)[Number(name.slice('page/'.length))];
         if (generated?.generated) return generatedPageModule(generated.generated, config.root);
       }
       this.error(`unknown module ${PREFIX}${name}`);

@@ -1,14 +1,22 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { basename, join, relative, sep } from 'node:path';
 
 import { ConfigError } from '../config/resolve.ts';
 import type { GeneratedPage, ResolvedConfig } from '../config/types.ts';
+import { localeRoute, type Locale } from '../i18n/locales.ts';
+import { MESSAGES } from '../i18n/messages.ts';
 import { highlight } from '../markdown/highlight.ts';
 import { type Frontmatter, readFrontmatter } from './frontmatter.ts';
 import { lastUpdated } from './git.ts';
 
 export interface PageEntry {
   route: string;
+  /** The page's language. */
+  locale: Locale;
+  /** The route of the same page in the default locale: what its translations share. */
+  key: string;
+  /** False for a page shown in the default locale's content because this locale has no translation of it. */
+  translated: boolean;
   kind: 'content' | 'generated' | 'changelog' | 'home' | 'not-found';
   /** Absolute source path (content, changelog) or module path from the root (generated). */
   file: string | null;
@@ -46,11 +54,13 @@ function humanize(name: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-async function listPageFiles(dir: string): Promise<string[]> {
+/** Page files under `dir`, sorted; folders named in `skip` (other locales' content) are left out. */
+async function listPageFiles(dir: string, skip: ReadonlySet<string> = new Set()): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true });
   const files: string[] = [];
   for (const entry of entries) {
     if (entry.name.startsWith('_') || entry.name.startsWith('.')) continue;
+    if (entry.isDirectory() && skip.has(entry.name)) continue;
     const path = join(dir, entry.name);
     if (entry.isDirectory()) files.push(...(await listPageFiles(path)));
     else if (entry.isFile() && PAGE_FILE.test(entry.name)) files.push(path);
@@ -66,7 +76,12 @@ function editUrl(config: ResolvedConfig, path: string): string {
   return `${config.repoUrl}/edit/${config.editBranch}/${path.split(sep).join('/')}`;
 }
 
-async function contentPage(config: ResolvedConfig, contentDir: string, file: string): Promise<PageEntry> {
+async function contentPage(
+  config: ResolvedConfig,
+  contentDir: string,
+  file: string,
+  locale: Locale,
+): Promise<PageEntry> {
   const relativePath = relative(contentDir, file);
   let frontmatter: Frontmatter;
   let body: string;
@@ -77,20 +92,24 @@ async function contentPage(config: ResolvedConfig, contentDir: string, file: str
       `invalid frontmatter in ${relative(config.root, file)}: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
-  const route = fileToRoute(relativePath);
+  const key = fileToRoute(relativePath);
+  const route = localeRoute(config, key, locale);
   const segments = relativePath.split(sep);
   const stem = basename(file).replace(PAGE_FILE, '');
   const fallbackTitle = humanize(stem === 'index' ? (segments.at(-2) ?? config.title) : stem);
   const title = frontmatter.title ?? firstHeading(body) ?? fallbackTitle;
   return {
     route,
+    locale,
+    key,
+    translated: true,
     kind: 'content',
     file,
     title,
     description: frontmatter.description ?? null,
     frontmatter,
     sidebar:
-      frontmatter.hidden === true || route === '/'
+      frontmatter.hidden === true || key === '/'
         ? null
         : {
             group: segments.length > 1 ? (segments[0] ?? null) : null,
@@ -103,8 +122,12 @@ async function contentPage(config: ResolvedConfig, contentDir: string, file: str
 }
 
 async function generatedPage(config: ResolvedConfig, page: GeneratedPage): Promise<PageEntry> {
+  const route = normalizeRoute(page.route);
   return {
-    route: normalizeRoute(page.route),
+    route,
+    locale: config.defaultLocale,
+    key: route,
+    translated: true,
     kind: 'generated',
     file: page.module,
     title: page.title,
@@ -124,9 +147,12 @@ async function generatedPage(config: ResolvedConfig, page: GeneratedPage): Promi
   };
 }
 
-function special(kind: 'home' | 'not-found', route: string, title: string): PageEntry {
+function special(kind: 'home' | 'not-found', route: string, title: string, locale: Locale): PageEntry {
   return {
     route,
+    locale,
+    key: route,
+    translated: true,
     kind,
     file: null,
     title,
@@ -138,7 +164,11 @@ function special(kind: 'home' | 'not-found', route: string, title: string): Page
   };
 }
 
-/** Every route of a site: home, content pages, changelog, generated pages and the 404. Fails on any collision. */
+/**
+ * Every route of a site: home, content pages, changelog, generated pages and the 404, in the default locale, then
+ * each other locale's: its translations, and the default locale's page where it has none. Fails on any collision, and
+ * on a translation without a page in the default locale.
+ */
 export async function collectPages(config: ResolvedConfig): Promise<PageEntry[]> {
   const pages: PageEntry[] = [];
   const owners = new Map<string, string>();
@@ -148,19 +178,22 @@ export async function collectPages(config: ResolvedConfig): Promise<PageEntry[]>
     owners.set(page.route, owner);
     pages.push(page);
   };
+  const { defaultLocale } = config;
+  const others = config.locales.filter((locale) => locale !== defaultLocale);
+  const messages = MESSAGES[defaultLocale];
 
-  if (config.home) add(special('home', '/', config.title), 'the home page from docs.config.ts (home)');
+  if (config.home) add(special('home', '/', config.title, defaultLocale), 'the home page from docs.config.ts (home)');
   if (config.contentDir) {
-    for (const file of await listPageFiles(config.contentDir)) {
-      add(await contentPage(config, config.contentDir, file), relative(config.root, file));
+    for (const file of await listPageFiles(config.contentDir, new Set(others))) {
+      add(await contentPage(config, config.contentDir, file, defaultLocale), relative(config.root, file));
     }
   }
   if (config.changelog) {
     const changelog: PageEntry = {
-      ...special('home', '/changelog/', 'Changelog'),
+      ...special('home', '/changelog/', messages.changelog, defaultLocale),
       kind: 'changelog',
       file: config.changelog,
-      sidebar: { group: null, order: UNORDERED, label: 'Changelog' },
+      sidebar: { group: null, order: UNORDERED, label: messages.changelog },
       editUrl: editUrl(config, relative(config.root, config.changelog)),
       updated: await lastUpdated(config.changelog),
     };
@@ -171,6 +204,72 @@ export async function collectPages(config: ResolvedConfig): Promise<PageEntry[]>
       add(await generatedPage(config, page), `generated page ${page.module}`);
     }
   }
-  add(special('not-found', '/404/', 'Page not found'), 'the 404 page');
+  add(special('not-found', '/404/', messages.notFound.title, defaultLocale), 'the 404 page');
+
+  const originals = [...pages];
+  for (const locale of others) {
+    const translations = new Map<string, PageEntry>();
+    const dir = config.contentDir ? join(config.contentDir, locale) : null;
+    if (dir && (await isDirectory(dir))) {
+      for (const file of await listPageFiles(dir)) {
+        const page = await contentPage(config, dir, file, locale);
+        const original = originals.find((entry) => entry.key === page.key && entry.kind === 'content');
+        if (!original) {
+          throw new ConfigError(
+            `${relative(config.root, file)} translates no page: ${defaultLocale} has nothing on ${page.key}`,
+          );
+        }
+        translations.set(page.key, page);
+      }
+    }
+    const local = MESSAGES[locale];
+    for (const original of originals) {
+      const owner = `${locale} version of ${original.route}`;
+      const translated = translations.get(original.key);
+      if (translated) {
+        add(translated, relative(config.root, translated.file ?? ''));
+        continue;
+      }
+      const route = localeRoute(config, original.key, locale);
+      if (original.kind === 'home') {
+        const translation = config.translations[locale];
+        add(
+          {
+            ...original,
+            route,
+            locale,
+            translated: translation !== undefined,
+            title: translation?.title ?? original.title,
+          },
+          owner,
+        );
+      } else if (original.kind === 'not-found') {
+        add({ ...original, route, locale, title: local.notFound.title }, owner);
+      } else if (original.kind === 'changelog') {
+        const label = local.changelog;
+        add(
+          {
+            ...original,
+            route,
+            locale,
+            translated: false,
+            title: label,
+            sidebar: { group: null, order: UNORDERED, label },
+          },
+          owner,
+        );
+      } else {
+        add({ ...original, route, locale, translated: false }, owner);
+      }
+    }
+  }
   return pages;
+}
+
+async function isDirectory(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isDirectory();
+  } catch {
+    return false;
+  }
 }

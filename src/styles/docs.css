@@ -285,6 +285,88 @@
     font-size: var(--nt-text-xs);
   }
 
+  /* ------------------------------------------------------------------------------------------------- Languages */
+
+  /* The language switcher: a short list of links, the current one marked like a lit key. */
+  .nd-locales ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    gap: 2px;
+    list-style: none;
+  }
+
+  .nd-locales a {
+    display: block;
+    min-width: 2.25rem;
+    padding: var(--nt-space-1-5) var(--nt-space-1-5);
+    border-radius: var(--nt-radius-control);
+    color: var(--nt-text-muted);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-xs);
+    font-weight: var(--nt-weight-semibold);
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .nd-locales a:hover {
+    color: var(--nt-text);
+    background: var(--nt-surface-hover);
+  }
+
+  .nd-locales a[aria-current='page'] {
+    color: var(--nd-accent-ink);
+    background: var(--nd-accent);
+  }
+
+  /* In the header from tablets up; on phones it is in the menu. */
+  .nd-header-locales {
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    .nd-header-locales {
+      display: block;
+    }
+  }
+
+  .nd-mobile-nav .nd-locales {
+    margin: 0 0 var(--nt-space-4);
+    padding-bottom: var(--nt-space-4);
+    border-bottom: var(--nt-border-width) solid var(--nt-border);
+  }
+
+  /* A page shown in the default language, for want of a translation. */
+  .nd-untranslated {
+    margin: 0 0 var(--nt-space-6);
+    padding: var(--nt-space-2) var(--nt-space-3);
+    border-inline-start: 3px solid var(--nd-accent);
+    background: var(--nt-surface);
+    color: var(--nt-text-muted);
+    font-size: var(--nt-text-sm);
+  }
+
+  .nd-home > .nd-untranslated {
+    margin: var(--nt-space-4) var(--nt-space-4) 0;
+  }
+
+  /* On the default home, for a reader who picked another language before. */
+  .nd-landing-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--nt-space-2);
+    padding: var(--nt-space-1) var(--nt-space-4);
+    border-bottom: var(--nt-border-width) solid var(--nd-rule);
+    background: var(--nt-surface);
+    font-size: var(--nt-text-sm);
+  }
+
+  .nd-landing-hint p {
+    margin: 0;
+  }
+
   /* ------------------------------------------------------------------------------------------------- Body and sidebar */
 
   .nd-body {

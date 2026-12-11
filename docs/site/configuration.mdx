@@ -213,3 +213,46 @@ folder name), then the changelog. Pages are sorted by their `order` frontmatter,
 The base path comes from the `PAGES_BASE_PATH` environment variable (`/ui` gives `/ui/`; empty or unset gives `/`), not
 from the config: the same config serves a project site, a preview and a local build. The getnothing sites are served
 at the root of their own domain (`ui.getnothing.dev`, `getnothing.dev` for the org landing), so their base is `/`.
+
+## Languages
+
+<PropsTable
+  label="Language options"
+  rows={[
+    {
+      name: 'locales',
+      type: "Array<'en' | 'fr' | 'es'>",
+      default: "['en']",
+      description: 'The languages of the site: each one gets every page, under `/<locale>/` except the default one.',
+    },
+    {
+      name: 'defaultLocale',
+      type: "'en' | 'fr' | 'es'",
+      default: "'en'",
+      description: 'The language served at `/`, and shown where a page has no translation.',
+    },
+    {
+      name: 'translations',
+      type: 'Record<locale, { title; tagline; nav; home }>',
+      default: '{}',
+      description:
+        "The config's own text in another language. A locale's home counts as translated once it has an entry.",
+    },
+  ]}
+/>
+
+```ts
+export default defineConfig({
+  // …
+  locales: ['en', 'fr', 'es'],
+  translations: {
+    fr: {
+      tagline: 'Des composants React accessibles.',
+      home: { actions: [{ label: 'Bien démarrer', href: '/getting-started/' }] },
+    },
+  },
+});
+```
+
+Links in `nav` and `home.actions` that name a page lead to that page in the reader's language. How to write the
+translations themselves is in [Writing pages](./writing-pages.mdx#translations).

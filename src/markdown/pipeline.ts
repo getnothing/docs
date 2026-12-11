@@ -50,6 +50,7 @@ export function mdxOptions(config: ResolvedConfig, routesByFile: Map<string, str
           branch: config.editBranch,
           base: config.base,
           contentDir: config.contentDir,
+          locales: config,
         },
       ],
       [remarkImages, { base: config.base }],

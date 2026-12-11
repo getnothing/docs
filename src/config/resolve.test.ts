@@ -171,3 +171,32 @@ describe('loadConfig', () => {
     await expect(loadConfig(root)).rejects.toThrow(/default export/);
   });
 });
+
+describe('resolveConfig locales', () => {
+  test('defaults to English only', async () => {
+    const resolved = await resolveConfig(tempRoot(), base, {});
+    expect(resolved.locales).toEqual(['en']);
+    expect(resolved.defaultLocale).toBe('en');
+    expect(resolved.translations).toEqual({});
+  });
+
+  test('puts the default locale first', async () => {
+    const resolved = await resolveConfig(tempRoot(), { ...base, locales: ['fr', 'es', 'en'] }, {});
+    expect(resolved.locales).toEqual(['en', 'fr', 'es']);
+  });
+
+  test.each<[Partial<DocsConfig>, RegExp]>([
+    [{ locales: [] }, /at least one/],
+    // @ts-expect-error -- a site built from JavaScript can name any locale
+    [{ locales: ['en', 'de'] }, /unknown locale "de" \(supported: en, fr, es\)/],
+    [{ locales: ['en', 'fr', 'en'] }, /lists "en" twice/],
+    [{ locales: ['fr', 'es'] }, /defaultLocale "en" is not one of locales \(fr, es\)/],
+    [
+      { locales: ['en', 'fr'], translations: { es: { title: 'x' } } },
+      /translations\.es: not one of the site's other locales \(fr\)/,
+    ],
+    [{ locales: ['en', 'fr'], translations: { en: { title: 'x' } } }, /translations\.en/],
+  ])('rejects %j', async (extra, message) => {
+    await expect(resolveConfig(tempRoot(), { ...base, ...extra }, {})).rejects.toThrow(message);
+  });
+});

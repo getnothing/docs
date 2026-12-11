@@ -7,8 +7,9 @@ import { createServer, type ViteDevServer } from 'vite';
 import type { RenderResult } from '../app/entry-server.tsx';
 import { CONFIG_FILE, loadConfig } from '../config/load.ts';
 import { resolveConfig } from '../config/resolve.ts';
-import type { ResolvedConfig } from '../config/types.ts';
+import type { Locale, ResolvedConfig } from '../config/types.ts';
 import { documentsFromHtml, serializeIndex } from '../search/documents.ts';
+import { searchIndexFile } from './files.ts';
 import { shell } from './html.ts';
 import { packageFile } from './paths.ts';
 import { createViteConfig } from './vite-config.ts';
@@ -44,7 +45,7 @@ export async function dev(options: { root: string; port?: number }): Promise<Dev
     const route = `/${decodeURIComponent(url.pathname).slice(config.base.length)}`;
     const result = await (await entry()).render(route);
     const html = shell({
-      lang: 'en',
+      locale: result.locale,
       title: result.title,
       description: result.description,
       base: config.base,
@@ -62,13 +63,14 @@ export async function dev(options: { root: string; port?: number }): Promise<Dev
     response.end(await vite.transformIndexHtml(url.pathname, html));
   };
 
-  // The index is built from rendered pages at build time; in dev it is rebuilt on each request.
-  const searchIndex = async (response: ServerResponse) => {
+  // The index is built from rendered pages at build time; in dev it is rebuilt on each request, for one locale.
+  const searchIndex = async (locale: Locale, response: ServerResponse) => {
     const server = await entry();
     const documents = [];
     for (const route of server.routeList) {
       const result = await server.render(route);
-      if (result.status === 200) documents.push(...documentsFromHtml({ route, title: result.title }, result.html));
+      if (result.status === 200 && result.locale.lang === locale)
+        documents.push(...documentsFromHtml({ route, title: result.title }, result.html));
     }
     response.setHeader('Content-Type', 'application/json');
     response.end(serializeIndex(documents));
@@ -82,7 +84,8 @@ export async function dev(options: { root: string; port?: number }): Promise<Dev
       response.end(`This site is served under ${config.base}`);
       return;
     }
-    if (url.pathname === `${config.base}search-index.json`) return searchIndex(response);
+    const index = config.locales.find((locale) => url.pathname === config.base + searchIndexFile(config, locale));
+    if (index !== undefined) return searchIndex(index, response);
     if (!url.pathname.endsWith('/') && !extname(url.pathname)) {
       response.statusCode = 301;
       response.setHeader('Location', `${url.pathname}/${url.search}`);

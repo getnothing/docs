@@ -5,10 +5,10 @@ import { build as viteBuild } from 'vite';
 
 import { loadConfig } from '../config/load.ts';
 import { ConfigError, resolveConfig } from '../config/resolve.ts';
-import type { ResolvedConfig } from '../config/types.ts';
+import type { Locale, ResolvedConfig } from '../config/types.ts';
 import { collectPages } from '../content/routes.ts';
 import { documentsFromHtml, serializeIndex, type SearchDocument } from '../search/documents.ts';
-import { isListed, llmsTxt, routeFile, sitemap } from './files.ts';
+import { isListed, llmsFile, llmsTxt, routeFile, searchIndexFile, sitemap, sitemapEntries } from './files.ts';
 import { shell } from './html.ts';
 import { checkLinks } from './links-check.ts';
 import { entryAssets, isManifest, loadServerEntry } from './prerender.ts';
@@ -91,8 +91,10 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   }
   const byRoute = new Map(pages.map((page) => [page.route, page]));
   const statics = staticFiles(config);
-  const known = [...pages.map((page) => routeFile(page.route)), 'sitemap.xml', 'search-index.json', '.nojekyll'];
-  collisions(statics, config.llms ? [...known, 'llms.txt'] : known);
+  const indexes = config.locales.map((locale) => searchIndexFile(config, locale));
+  const llms = config.llms ? config.locales.map((locale) => llmsFile(config, locale)) : [];
+  const known = [...pages.map((page) => routeFile(page.route)), 'sitemap.xml', ...indexes, ...llms, '.nojekyll'];
+  collisions(statics, known);
 
   const work = workDir(config);
   // A fresh folder per build: Node caches imported modules by URL, so a second build in the same process (or into a
@@ -106,13 +108,14 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   const assets = entryAssets(manifest, config.base);
   const output = new Map<string, string>();
   const rendered: Array<{ route: string; html: string }> = [];
-  const documents: SearchDocument[] = [];
+  // One index per locale: its translations and the pages it shows untranslated, under its own routes.
+  const documents = new Map<Locale, SearchDocument[]>(config.locales.map((locale) => [locale, []]));
   try {
     const server = await loadServerEntry(join(serverDir, 'entry-server.js'));
     for (const route of server.routeList) {
       const result = await server.render(route);
       const html = shell({
-        lang: 'en',
+        locale: result.locale,
         title: result.title,
         description: result.description,
         base: config.base,
@@ -129,24 +132,18 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
       rendered.push({ route, html });
       const page = byRoute.get(route);
       if (page && isListed(page) && result.status === 200) {
-        documents.push(...documentsFromHtml({ route, title: page.title }, result.html));
+        documents.get(page.locale)?.push(...documentsFromHtml({ route, title: page.title }, result.html));
       }
     }
   } finally {
     rmSync(serverDir, { recursive: true, force: true });
   }
 
-  const listed = pages.filter(isListed);
-  output.set('search-index.json', serializeIndex(documents));
-  output.set(
-    'sitemap.xml',
-    sitemap(
-      config.siteUrl,
-      config.base,
-      listed.map((page) => page.route),
-    ),
-  );
-  if (config.llms) output.set('llms.txt', llmsTxt(config, pages));
+  for (const [locale, entries] of documents) output.set(searchIndexFile(config, locale), serializeIndex(entries));
+  output.set('sitemap.xml', sitemap(config.siteUrl, config.base, sitemapEntries(config, pages)));
+  if (config.llms) {
+    for (const locale of config.locales) output.set(llmsFile(config, locale), llmsTxt(config, pages, locale));
+  }
   output.set('.nojekyll', '');
 
   const clientFiles = new Map(walk(join(work, 'client')).filter(([path]) => !path.startsWith('.vite/')));

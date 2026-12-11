@@ -4,6 +4,8 @@ import { CheckIcon, CopyIcon } from '@getnothing/icons';
 import { IconButton, Tooltip, cx } from '@getnothing/ui';
 import { type ComponentProps, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
+import { useI18n } from '../i18n/context.tsx';
+
 const subscribe = () => () => {};
 const hasClipboard = () => {
   // Undefined outside secure contexts and in some embedded browsers, whatever the DOM typings say.
@@ -16,6 +18,7 @@ export function CodeBlock({ className, children, ...props }: ComponentProps<'pre
   const pre = useRef<HTMLPreElement>(null);
   const canCopy = useSyncExternalStore(subscribe, hasClipboard, () => false);
   const [copied, setCopied] = useState(false);
+  const text = useI18n().messages.components;
 
   useEffect(() => {
     if (!copied) return;
@@ -28,7 +31,7 @@ export function CodeBlock({ className, children, ...props }: ComponentProps<'pre
     setCopied(true);
   };
 
-  const label = copied ? 'Copied' : 'Copy code';
+  const label = copied ? text.copied : text.copyCode;
   return (
     <div className="nd-code">
       {/* Focusable, so keyboard users can scroll long lines (WCAG 2.1.1). */}

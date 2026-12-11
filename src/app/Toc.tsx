@@ -5,6 +5,7 @@ import { Button, Popover, PopoverContent, PopoverTrigger } from '@getnothing/ui'
 import { useEffect, useState } from 'react';
 
 import type { TocItem } from '../config/types.ts';
+import { useI18n } from '../i18n/context.tsx';
 
 /** The heading the reader is on: the first one, in document order, inside the top third of the viewport. */
 function useActiveHeading(items: TocItem[]): string | null {
@@ -30,10 +31,11 @@ function useActiveHeading(items: TocItem[]): string | null {
 
 function TocList({ items, onNavigate }: { items: TocItem[]; onNavigate?: () => void }) {
   const active = useActiveHeading(items);
+  const { title } = useI18n().messages.toc;
   return (
-    <nav className="nd-toc" aria-label="On this page">
+    <nav className="nd-toc" aria-label={title}>
       <p className="nd-toc-title" aria-hidden>
-        On this page
+        {title}
       </p>
       <ul>
         {items.map((item) => (
@@ -57,16 +59,17 @@ export function Toc({ items }: { items: TocItem[] }) {
 /** The table of contents behind a button, shown above the content where the TOC column does not fit. */
 export function TocPopover({ items }: { items: TocItem[] }) {
   const [open, setOpen] = useState(false);
+  const { title } = useI18n().messages.toc;
   if (items.length < 2) return null;
   return (
     <div className="nd-toc-inline">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button variant="outline" size="sm" endIcon={<CaretDownIcon />}>
-            On this page
+            {title}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="nd-toc-popover" aria-label="On this page" align="start">
+        <PopoverContent className="nd-toc-popover" aria-label={title} align="start">
           <TocList items={items} onNavigate={() => setOpen(false)} />
         </PopoverContent>
       </Popover>

@@ -70,3 +70,41 @@ describe('remarkLinks', () => {
     expect(await href('../../outside.md')).toBe('../../outside.md');
   });
 });
+
+describe('remarkLinks with locales', () => {
+  const localized = {
+    ...options,
+    routesByFile: new Map([
+      [join(repo, 'docs', 'page.mdx'), '/page/'],
+      [join(repo, 'docs', 'other.mdx'), '/other/'],
+      [join(repo, 'docs', 'fr', 'page.mdx'), '/fr/page/'],
+    ]),
+    locales: { locales: ['en', 'fr', 'es'] as const, defaultLocale: 'en' as const },
+  };
+
+  async function hrefFrom(file: string, link: string): Promise<string | undefined> {
+    const { html } = await render(`[x](${link})`, {
+      path: join(repo, 'docs', file),
+      remarkPlugins: [[remarkLinks, localized]],
+    });
+    return /href="([^"]*)"/.exec(html)?.[1];
+  }
+
+  test("a translation's links lead to pages in its locale, translated or not", async () => {
+    expect(await hrefFrom('fr/page.mdx', './other.mdx')).toBe('/docs/fr/other/');
+    expect(await hrefFrom('fr/page.mdx', '../other.mdx#usage')).toBe('/docs/fr/other/#usage');
+    expect(await hrefFrom('fr/page.mdx', './page.mdx')).toBe('/docs/fr/page/');
+    expect(await hrefFrom('fr/page.mdx', '/other.mdx')).toBe('/docs/fr/other/');
+  });
+
+  test('routes written as such are localized too, unless they name a locale', async () => {
+    expect(await hrefFrom('fr/page.mdx', '/other/')).toBe('/docs/fr/other/');
+    expect(await hrefFrom('fr/page.mdx', '/fr/page/')).toBe('/docs/fr/page/');
+    expect(await hrefFrom('fr/page.mdx', '/elsewhere/')).toBe('/docs/elsewhere/');
+  });
+
+  test('default-locale pages keep their links', async () => {
+    expect(await hrefFrom('page.mdx', './other.mdx')).toBe('/docs/other/');
+    expect(await hrefFrom('page.mdx', '/other/')).toBe('/docs/other/');
+  });
+});

@@ -87,7 +87,7 @@ describe('generatedPageModule', () => {
 describe('siteDataFor', () => {
   test('is plain JSON with no path of this machine', async () => {
     const { root, config, pages } = await fixture({ static: [{ from: 'public', to: '.' }] });
-    const data = siteDataFor(config, pages, buildSidebar(pages, 'auto'), { ui: '0.11.0' }, 1512);
+    const data = siteDataFor(config, pages, { en: buildSidebar(pages, 'auto') }, { ui: '0.11.0' }, 1512);
     const json = JSON.stringify(data);
     expect(JSON.parse(json)).toEqual(data);
     expect(json).not.toContain(root);
@@ -96,6 +96,9 @@ describe('siteDataFor', () => {
     expect(data.config).not.toHaveProperty('root');
     expect(data.pages.find((page) => page.route === '/getting-started/')).toEqual({
       route: '/getting-started/',
+      locale: 'en',
+      key: '/getting-started/',
+      translated: true,
       kind: 'content',
       title: 'Getting started',
       description: null,

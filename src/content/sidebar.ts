@@ -1,5 +1,6 @@
 import { ConfigError } from '../config/resolve.ts';
-import type { SidebarGroup } from '../config/types.ts';
+import type { ResolvedConfig, SidebarGroup } from '../config/types.ts';
+import { localeRoute, type Locale } from '../i18n/locales.ts';
 import type { SidebarNode } from './navigation.ts';
 import type { PageEntry } from './routes.ts';
 
@@ -40,7 +41,7 @@ export function buildSidebar(pages: PageEntry[], option: 'auto' | SidebarGroup[]
     if (key) groups.set(key, [...(groups.get(key) ?? []), page]);
   }
   const groupNodes = [...groups].map(([key, members]) => {
-    const index = members.find((page) => page.kind === 'content' && page.route === `/${key.toLowerCase()}/`);
+    const index = members.find((page) => page.kind === 'content' && page.key === `/${key.toLowerCase()}/`);
     const children = members
       .filter((page) => page !== index)
       .map(entry)
@@ -66,4 +67,29 @@ function entry(page: PageEntry): { order: number; label: string; node: SidebarNo
 
 function leaf(page: PageEntry): SidebarNode {
   return { label: page.sidebar?.label ?? page.title, route: page.route };
+}
+
+/**
+ * One sidebar per locale, each from that locale's pages. The routes of an explicit sidebar are the default locale's:
+ * each locale lists the same pages under its own prefix.
+ */
+export function buildSidebars(
+  config: Pick<ResolvedConfig, 'locales' | 'defaultLocale' | 'sidebar'>,
+  pages: PageEntry[],
+): Partial<Record<Locale, SidebarNode[]>> {
+  const sidebars: Partial<Record<Locale, SidebarNode[]>> = {};
+  for (const locale of config.locales) {
+    const option =
+      config.sidebar === 'auto'
+        ? 'auto'
+        : config.sidebar.map((group) => ({
+            ...group,
+            items: group.items.map((route) => localeRoute(config, route, locale)),
+          }));
+    sidebars[locale] = buildSidebar(
+      pages.filter((page) => page.locale === locale),
+      option,
+    );
+  }
+  return sidebars;
 }

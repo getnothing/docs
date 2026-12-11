@@ -4,6 +4,7 @@ import { MonitorIcon, MoonIcon, SunIcon } from '@getnothing/icons';
 import { IconButton, Tooltip } from '@getnothing/ui';
 import { useSyncExternalStore } from 'react';
 
+import { useI18n } from '../i18n/context.tsx';
 import { MODE_KEY, MODES, type Mode } from './theme-script.ts';
 
 const NEXT: Record<Mode, Mode> = { system: 'light', light: 'dark', dark: 'system' };
@@ -37,10 +38,11 @@ function apply(mode: Mode) {
 /** Cycles the colour mode: system → light → dark. */
 export function ThemeSwitch() {
   const mode = useSyncExternalStore(subscribe, read, () => 'system' as const);
-  const label = `Colour mode: ${mode}`;
+  const { theme } = useI18n().messages;
+  const label = theme.current(theme.modes[mode]);
   const ModeIcon = ICONS[mode];
   return (
-    <Tooltip content={`Switch to ${NEXT[mode]}`}>
+    <Tooltip content={theme.switchTo(theme.modes[NEXT[mode]])}>
       <IconButton variant="ghost" aria-label={label} onClick={() => apply(NEXT[mode])}>
         <ModeIcon />
       </IconButton>

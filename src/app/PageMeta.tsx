@@ -1,21 +1,22 @@
 import { PencilSimpleIcon } from '@getnothing/icons';
 
-const DATE = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+import { useI18n } from '../i18n/context.tsx';
 
-/** "Edit on GitHub" and the last update date, each only when known. */
+/** "Edit on GitHub" and the last update date, each only when known; the date is written for the page's locale. */
 export function PageMeta({ editUrl, updated }: { editUrl: string | null; updated: string | null }) {
+  const { messages, formatDate } = useI18n();
   if (!editUrl && !updated) return null;
   return (
     <div className="nd-page-meta">
       {editUrl && (
         <a href={editUrl}>
           <PencilSimpleIcon aria-hidden />
-          Edit on GitHub
+          {messages.page.edit}
         </a>
       )}
       {updated && (
         <p>
-          Updated <time dateTime={updated}>{DATE.format(new Date(updated))}</time>
+          {messages.page.updated} <time dateTime={updated}>{formatDate(new Date(updated))}</time>
         </p>
       )}
     </div>

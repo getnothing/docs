@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { useI18n } from '../i18n/context.tsx';
 import { TableScroll } from './table-scroll.tsx';
 
 export interface PropRow {
@@ -23,16 +24,17 @@ function inline(text: string): ReactNode[] {
 }
 
 /** The props of a component part: name, type, default and description. */
-export function PropsTable({ rows, label = 'Props' }: { rows: PropRow[]; label?: string }) {
+export function PropsTable({ rows, label }: { rows: PropRow[]; label?: string }) {
+  const text = useI18n().messages.components;
   return (
-    <TableScroll label={label}>
+    <TableScroll label={label ?? text.props}>
       <table className="nd-props">
         <thead>
           <tr>
-            <th scope="col">Prop</th>
-            <th scope="col">Type</th>
-            <th scope="col">Default</th>
-            <th scope="col">Description</th>
+            <th scope="col">{text.columns.prop}</th>
+            <th scope="col">{text.columns.type}</th>
+            <th scope="col">{text.columns.default}</th>
+            <th scope="col">{text.columns.description}</th>
           </tr>
         </thead>
         <tbody>

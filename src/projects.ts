@@ -179,6 +179,6 @@ export const PROJECTS: readonly Project[] = [
 ];
 
 /** The description with `{icons}` replaced by the formatted icon count. */
-export function projectDescription(entry: Project, iconCount: number): string {
-  return entry.description.replaceAll('{icons}', iconCount.toLocaleString('en-US'));
+export function projectDescription(entry: Project, iconCount: number, locale = 'en-US'): string {
+  return entry.description.replaceAll('{icons}', new Intl.NumberFormat(locale).format(iconCount));
 }
