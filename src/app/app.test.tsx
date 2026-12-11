@@ -5,8 +5,8 @@ import { renderToString } from 'react-dom/server';
 
 import { PROJECTS } from '../projects.ts';
 import { App } from './App.tsx';
-import { Content, siteData } from './test-utils.tsx';
 import { mdxComponents } from './mdx-components.tsx';
+import { Content, siteData } from './test-utils.tsx';
 import { themeScript } from './theme-script.ts';
 import { Toc } from './Toc.tsx';
 

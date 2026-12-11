@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react';
+import type { ComponentType } from 'react';
 
 import type { TocItem } from '../config/types.ts';
 import { DocPage } from './DocPage.tsx';
@@ -16,12 +16,10 @@ export interface AppProps {
   Page: ComponentType<any>;
   pageProps: object;
   toc: TocItem[];
-  /** Header actions before the colour-mode switch (the search button). */
-  headerActions?: ReactNode;
 }
 
 /** The whole page: skip link, header, sidebar, main content and footer. */
-export function App({ site, route, Page, pageProps, toc, headerActions }: AppProps) {
+export function App({ site, route, Page, pageProps, toc }: AppProps) {
   const page = site.pages.find((entry) => entry.route === route) ?? NOT_FOUND;
   const content = () => {
     if (page.kind === 'home')
@@ -39,7 +37,7 @@ export function App({ site, route, Page, pageProps, toc, headerActions }: AppPro
       <a className="nd-skip" href="#nd-main">
         Skip to content
       </a>
-      <Header site={site} route={route} actions={headerActions} />
+      <Header site={site} route={route} />
       <div className="nd-body" data-sidebar={withSidebar ? '' : undefined}>
         {withSidebar && (
           <div className="nd-sidebar-column">

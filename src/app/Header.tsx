@@ -1,22 +1,19 @@
 import { GithubLogoIcon } from '@getnothing/icons';
 import { IconButton } from '@getnothing/ui';
-import type { ReactNode } from 'react';
 
 import { withBase } from '../url.ts';
 import { MobileNav } from './MobileNav.tsx';
 import { ProjectSwitcher } from './ProjectSwitcher.tsx';
+import { SearchDialog } from './SearchDialog.tsx';
 import type { SiteData } from './site-data.ts';
 import { ThemeSwitch } from './ThemeSwitch.tsx';
 
-interface HeaderProps {
-  site: SiteData;
-  route: string;
-  /** Rendered before the colour-mode switch (the search button). */
-  actions?: ReactNode;
-}
+/** Pages that go into the search index; a home-only site has none and shows no search. */
+const SEARCHABLE = new Set(['content', 'generated', 'changelog']);
 
-export function Header({ site, route, actions }: HeaderProps) {
+export function Header({ site, route }: { site: SiteData; route: string }) {
   const { config, sidebar } = site;
+  const searchable = site.pages.some((page) => SEARCHABLE.has(page.kind));
   return (
     <header className="nd-header">
       <div className="nd-header-inner">
@@ -43,7 +40,7 @@ export function Header({ site, route, actions }: HeaderProps) {
           </nav>
         )}
         <div className="nd-header-actions">
-          {actions}
+          {searchable && <SearchDialog base={config.base} />}
           <ThemeSwitch />
           <IconButton asChild variant="ghost" aria-label="GitHub repository">
             <a href={config.repoUrl}>
