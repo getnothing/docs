@@ -17,7 +17,8 @@ export function shikiPlugin(): Pluggable {
   return [
     rehypeShiki,
     {
-      themes: { light: 'github-light', dark: 'github-dark' },
+      // The high-contrast light theme: github-light keywords fall under 4.5:1 on the code background.
+      themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
       defaultColor: false,
       lazy: true,
       fallbackLanguage: 'text',

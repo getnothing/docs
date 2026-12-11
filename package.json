@@ -44,7 +44,8 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "test:browser": "vitest run --config vitest.browser.config.ts"
   },
   "dependencies": {
     "@getnothing/icons": "workspace:^",
@@ -88,10 +89,12 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
     "jsdom": "^31.1.0",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "oxlint-tsgolint": "*",
+    "playwright": "^1.66.0",
     "typescript": "^7.0.2",
     "vitest": "5.1.2"
   },
