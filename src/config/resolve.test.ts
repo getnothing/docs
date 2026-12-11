@@ -1,0 +1,130 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { defineConfig } from './define-config.ts';
+import { loadConfig } from './load.ts';
+import { ConfigError, resolveConfig } from './resolve.ts';
+import type { DocsConfig } from './types.ts';
+
+function tempRoot(): string {
+  const root = mkdtempSync(join(tmpdir(), 'nothing-docs-'));
+  mkdirSync(join(root, 'docs'));
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'x', version: '1.2.3' }));
+  return root;
+}
+
+const base: DocsConfig = { project: 'ui', title: 'nothing ui', tagline: 'Tagline.', repo: 'getnothing/ui' };
+
+describe('defineConfig', () => {
+  test('returns the config unchanged', () => {
+    expect(defineConfig(base)).toBe(base);
+  });
+});
+
+describe('resolveConfig', () => {
+  test('applies the defaults', async () => {
+    const root = tempRoot();
+    const config = await resolveConfig(root, base, {});
+    expect(config.root).toBe(root);
+    expect(config.contentDir).toBe(join(root, 'docs'));
+    expect(config.llms).toBe(true);
+    expect(config.editBranch).toBe('main');
+    expect(config.theme).toBe('site');
+    expect(config.home).toEqual({});
+    expect(config.nav).toEqual([]);
+    expect(config.sidebar).toBe('auto');
+    expect(config.static).toEqual([]);
+    expect(config.siteUrl).toBe('https://getnothing.github.io');
+    expect(config.base).toBe('/');
+    expect(config.version).toBeNull();
+    expect(config.changelog).toBeNull();
+    expect(config.accent).toBeNull();
+    expect(config.pages).toBeNull();
+    expect(config.repoUrl).toBe('https://github.com/getnothing/ui');
+  });
+
+  test('reads the version from a package.json', async () => {
+    const root = tempRoot();
+    const config = await resolveConfig(root, { ...base, version: { from: './package.json' } }, {});
+    expect(config.version).toBe('1.2.3');
+  });
+
+  test('keeps a literal version', async () => {
+    const config = await resolveConfig(tempRoot(), { ...base, version: '0.1.0' }, {});
+    expect(config.version).toBe('0.1.0');
+  });
+
+  test('takes the base path from PAGES_BASE_PATH', async () => {
+    const config = await resolveConfig(tempRoot(), base, { PAGES_BASE_PATH: '/ui' });
+    expect(config.base).toBe('/ui/');
+  });
+
+  test('rejects a missing content directory, naming it', async () => {
+    await expect(resolveConfig(tempRoot(), { ...base, contentDir: 'nope' }, {})).rejects.toThrow(ConfigError);
+    await expect(resolveConfig(tempRoot(), { ...base, contentDir: 'nope' }, {})).rejects.toThrow(/nope/);
+  });
+
+  test('rejects a missing changelog, naming it', async () => {
+    await expect(resolveConfig(tempRoot(), { ...base, changelog: './MISSING.md' }, {})).rejects.toThrow(/MISSING\.md/);
+  });
+
+  test('rejects a missing version file, naming it', async () => {
+    await expect(resolveConfig(tempRoot(), { ...base, version: { from: './nope.json' } }, {})).rejects.toThrow(
+      /nope\.json/,
+    );
+  });
+
+  test('accepts a home-only site', async () => {
+    const config = await resolveConfig(tempRoot(), { ...base, contentDir: false }, {});
+    expect(config.contentDir).toBeNull();
+    expect(config.home).toEqual({});
+  });
+
+  test('rejects a site with neither home nor content', async () => {
+    await expect(resolveConfig(tempRoot(), { ...base, contentDir: false, home: false }, {})).rejects.toThrow(
+      /a site needs a home or content/,
+    );
+  });
+
+  test('rejects a malformed repo', async () => {
+    await expect(resolveConfig(tempRoot(), { ...base, repo: 'ui' as DocsConfig['repo'] }, {})).rejects.toThrow(
+      /owner\/name/,
+    );
+  });
+
+  test('resolves static entries and the changelog against the root', async () => {
+    const root = tempRoot();
+    writeFileSync(join(root, 'CHANGELOG.md'), '# Changelog\n');
+    const config = await resolveConfig(
+      root,
+      { ...base, changelog: './CHANGELOG.md', static: [{ from: 'public', to: '.' }], accent: '#0e5a85' },
+      {},
+    );
+    expect(config.changelog).toBe(join(root, 'CHANGELOG.md'));
+    expect(config.static).toEqual([{ from: join(root, 'public'), to: '.' }]);
+    expect(config.accent).toBe('#0e5a85');
+  });
+});
+
+describe('loadConfig', () => {
+  test('imports docs.config.ts', async () => {
+    const root = tempRoot();
+    writeFileSync(
+      join(root, 'docs.config.ts'),
+      "export default { project: 'ui', title: 'T', tagline: 'G', repo: 'getnothing/ui' };\n",
+    );
+    await expect(loadConfig(root)).resolves.toMatchObject({ title: 'T' });
+  });
+
+  test('rejects a missing docs.config.ts, naming the expected path', async () => {
+    const root = tempRoot();
+    await expect(loadConfig(root)).rejects.toThrow(join(root, 'docs.config.ts'));
+  });
+
+  test('rejects a config file without a default export', async () => {
+    const root = tempRoot();
+    writeFileSync(join(root, 'docs.config.ts'), 'export const x = 1;\n');
+    await expect(loadConfig(root)).rejects.toThrow(/default export/);
+  });
+});
