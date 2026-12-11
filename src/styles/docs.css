@@ -971,6 +971,8 @@
 
   .nd-hero-copy {
     display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     gap: var(--nt-space-6);
   }
@@ -1640,9 +1642,18 @@
   }
 
   @media (max-width: 40rem) {
-    .nd-search-label,
     .nd-search-shortcut {
       display: none;
+    }
+
+    /* Hidden from sight only: it stays the button's name. */
+    .nd-search-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 
