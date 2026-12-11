@@ -80,6 +80,15 @@ async function axe(page: Page): Promise<string[]> {
 }
 
 describe('accessibility', () => {
+  for (const path of PAGES) {
+    test(`${path} has no axe violation and no sideways scroll on a phone`, async () => {
+      const { page } = await open(path, { width: 360, height: 780 });
+      expect(await axe(page)).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      await page.context().close();
+    });
+  }
+
   for (const scheme of ['light', 'dark'] as const) {
     for (const path of PAGES) {
       test(`${path} has no axe violation (${scheme})`, async () => {
