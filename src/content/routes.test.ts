@@ -137,3 +137,79 @@ describe('collectPages', () => {
     expect(result.map((page) => page.route).sort()).toEqual(['/', '/404/']);
   });
 });
+
+describe('collectPages with locales', () => {
+  const i18n: Partial<DocsConfig> = { locales: ['en', 'fr', 'es'] };
+
+  test('every page exists in every locale: translated, or shown untranslated', async () => {
+    const result = await pages(
+      {
+        'docs/getting-started.mdx': '# Getting started\n',
+        'docs/guides/setup.md': '# Setup\n',
+        'docs/fr/getting-started.mdx': '# Bien démarrer\n',
+      },
+      i18n,
+    );
+    const summary = (route: string) => {
+      const page = result.find((entry) => entry.route === route);
+      return page && [page.locale, page.key, page.translated, page.title];
+    };
+    expect(summary('/getting-started/')).toEqual(['en', '/getting-started/', true, 'Getting started']);
+    expect(summary('/fr/getting-started/')).toEqual(['fr', '/getting-started/', true, 'Bien démarrer']);
+    expect(summary('/es/getting-started/')).toEqual(['es', '/getting-started/', false, 'Getting started']);
+    expect(summary('/fr/guides/setup/')).toEqual(['fr', '/guides/setup/', false, 'Setup']);
+    expect(summary('/fr/404/')).toEqual(['fr', '/404/', true, 'Page introuvable']);
+    expect(summary('/es/404/')).toEqual(['es', '/404/', true, 'Página no encontrada']);
+    // The French folder is not a group of English pages.
+    expect(result.some((page) => page.route.startsWith('/fr/fr/'))).toBe(false);
+    expect(result.filter((page) => page.locale === 'en').some((page) => page.route.startsWith('/fr/'))).toBe(false);
+  });
+
+  test('an untranslated page shows the original file; a translation its own', async () => {
+    const result = await pages(
+      { 'docs/a.md': '# A\n', 'docs/fr/a.md': '# A en français\n', 'docs/b.md': '# B\n' },
+      i18n,
+    );
+    const file = (route: string) => result.find((page) => page.route === route)?.file?.split('/docs/')[1];
+    expect(file('/fr/a/')).toBe('fr/a.md');
+    expect(file('/fr/b/')).toBe('b.md');
+    expect(file('/es/a/')).toBe('a.md');
+  });
+
+  test('the home is translated once translations has an entry for the locale', async () => {
+    const result = await pages(
+      { 'docs/a.md': '# A\n' },
+      { ...i18n, translations: { fr: { title: 'Le site', tagline: 'Le slogan' } } },
+    );
+    const home = (route: string) => result.find((page) => page.route === route);
+    expect(home('/fr/')).toMatchObject({ kind: 'home', translated: true, title: 'Le site' });
+    expect(home('/es/')).toMatchObject({ kind: 'home', translated: false, title: 'Site' });
+  });
+
+  test('the changelog and generated pages are shown untranslated, the changelog under a localized title', async () => {
+    const result = await pages(
+      { 'docs/a.md': '# A\n', 'CHANGELOG.md': '# Changelog\n' },
+      {
+        ...i18n,
+        changelog: 'CHANGELOG.md',
+        pages: () => [{ route: '/api/', title: 'API', module: 'src/api.tsx' }],
+      },
+    );
+    expect(result.find((page) => page.route === '/fr/changelog/')).toMatchObject({
+      translated: false,
+      title: 'Journal des modifications',
+    });
+    expect(result.find((page) => page.route === '/es/api/')).toMatchObject({ kind: 'generated', translated: false });
+  });
+
+  test('a translation of no page fails', async () => {
+    await expect(pages({ 'docs/a.md': '# A\n', 'docs/fr/b.md': '# B\n' }, i18n)).rejects.toThrow(
+      /docs\/fr\/b\.md translates no page: en has nothing on \/b\//,
+    );
+  });
+
+  test('a single-locale site keeps a fr folder as content', async () => {
+    const result = await pages({ 'docs/fr/a.md': '# A\n' });
+    expect(result.find((page) => page.route === '/fr/a/')).toMatchObject({ locale: 'en', translated: true });
+  });
+});

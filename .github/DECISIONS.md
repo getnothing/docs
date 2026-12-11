@@ -21,6 +21,92 @@ path.
 **Consequences.** We own routing, the dev server and prerendering (a few hundred lines, tested). No user Vite plugins
 in v1. React Server Components are not used: pages are client components prerendered once.
 
+## ADR-002: Translations live in a folder per locale
+
+**Status:** accepted, 2026-12-11.
+
+**Context.** Sites are written in English, French and Spanish. A site turns locales on with `locales: ['en', 'fr', 'es']`
+and `defaultLocale: 'en'` in `docs.config.ts`; a site without `locales` is English only, and a `fr/` folder there is
+ordinary content, as before. A translated page needs a place next to, or away from, its original.
+
+**Options.**
+
+- **A suffix next to the original (`setup.fr.mdx`).** Three files per page side by side, and every relative link of a
+  translation would lead to the original.
+- **A folder per locale (chosen).** `<contentDir>/<page>.mdx` is the default locale, `<contentDir>/fr/<page>.mdx` its
+  French translation, `<contentDir>/es/<page>.mdx` its Spanish one. The folder mirrors the URL (`/fr/setup/`), so
+  finding the file of a page, or the pages still to translate, needs no convention beyond the one routes already
+  follow. Relative links between pages of one language keep working as written (`./setup.mdx` in `fr/` is the French
+  page). A translator works in one folder, and a review of a language is the diff of one folder.
+
+**Consequences.** A translation's route is the original's under the locale's prefix: its path below `fr/` must match
+the original's path, and a file in `fr/` with no original fails the build. Images and other files next to the original
+are reached from a translation with `../` (or kept in a folder shared by both). Frontmatter (title, description, order,
+sidebar label) is per file: a translation sets its own.
+
+## ADR-003: Every page exists in every locale; untranslated ones point to the original
+
+**Status:** accepted, 2026-12-11.
+
+**Context.** Translations arrive page by page. A reader of `/fr/` should never hit a 404 where the English page exists,
+and search engines should not index English text as French.
+
+**Options.**
+
+- **Only translated pages exist in a locale.** Every missing translation is a 404 or a link back to the English site,
+  and a locale cannot be turned on before most of it is translated.
+- **Every page in every locale, untranslated ones marked as copies (chosen).** Without a translation, the page shows the
+  default locale's content under the locale's shell, with a notice ("not translated yet") written in the locale and
+  `lang` set to the content's language on the article. Its links to other pages lead to their version in the reader's
+  locale. Its `canonical` is the original page and its `og:locale` the original's language; it is left out of the
+  sitemap, of the `hreflang` alternates and of the locale's `llms.txt`, and kept in the locale's search index (the
+  reader searching in French still finds the page). The home of a locale counts as translated once
+  `translations.<locale>` has an entry (title, tagline, nav, home lists). The changelog and generated pages are shown
+  untranslated.
+
+**Consequences.** A site can turn a locale on before any page is translated, and each translation, once merged,
+replaces its fallback, enters the sitemap and becomes an `hreflang` alternate. Each locale has its own 404
+(`fr/404.html`), which hosts that serve a folder's `404.html` use; GitHub Pages serves the root one, in the default
+locale.
+
+## ADR-004: No redirect on the reader's language
+
+**Status:** accepted, 2026-12-11.
+
+**Context.** Sites are static (GitHub Pages). A reader may land on a language they do not read.
+
+**Options.**
+
+- **Redirect on `Accept-Language` or `navigator.language`.** It sends crawlers and readers away from the URL they asked
+  for, and Google recommends against it.
+- **No redirect, links to the other languages (chosen).** The header's language switcher is a list of links to the
+  current page in each language (`lang` and `hreflang` on each link, the current one with `aria-current`). The choice
+  is kept in `localStorage` (`nd-locale`) only to show, on the default locale's home, a hint linking the home in that
+  language.
+
+**Consequences.** `/` always serves the default locale; a reader who picked French sees the hint there, and nowhere
+else.
+
+## ADR-005: The shell's strings are a typed dictionary per locale
+
+**Status:** accepted, 2026-12-11.
+
+**Context.** Every string of the shell (navigation, search, previous and next, colour mode, skip link, 404, notices,
+components, Open Graph image labels) must exist in every locale, with the language's own word order, plurals, dates and
+numbers.
+
+**Options.**
+
+- **An i18n library with message files (ICU or JSON).** A runtime dependency and a format to learn, and a missing key
+  is only found at run time.
+- **A typed dictionary per locale (chosen).** `src/i18n/messages.ts` holds one `Messages` object per locale. The type
+  makes a missing key a compile error, so `tsc` (and with it the package build) fails; a test checks the same at run
+  time. Strings that take values are functions (`noResults(query)`), so word order and plurals stay the language's.
+  Dates and numbers go through `Intl` with the locale's tag.
+
+**Consequences.** Adding a language is adding a dictionary and a `LOCALE_INFO` entry: `Locale` is the union of the
+dictionaries the shell ships, and a site cannot name a locale without one.
+
 ## Dependencies
 
 | Package                                                                                              | Why                                                                 |

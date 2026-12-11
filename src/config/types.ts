@@ -1,5 +1,9 @@
 import type { IconName } from '@getnothing/icons/dynamic';
 
+import type { Locale } from '../i18n/locales.ts';
+
+export type { Locale } from '../i18n/locales.ts';
+
 export type ProjectId =
   | 'ui'
   | 'icons'
@@ -99,6 +103,19 @@ export interface PagesContext {
   highlight: (code: string, lang: string) => Promise<string>;
 }
 
+/**
+ * The config's own text in another language. A language's home counts as translated once it has an entry; what an
+ * entry leaves out keeps the default language's value.
+ */
+export interface SiteTranslation {
+  title?: string;
+  tagline?: string;
+  /** Replaces `nav`; links to pages are sent to the same page in this language. */
+  nav?: NavLink[];
+  /** Replace the home's lists of the same name; `features` must keep their order, the demo's parts follow it. */
+  home?: Pick<HomeConfig, 'actions' | 'features' | 'specs'>;
+}
+
 export interface DocsConfig {
   /** Id in the project switcher; marks the current project. */
   project: ProjectId;
@@ -133,6 +150,15 @@ export interface DocsConfig {
   editBranch?: string;
   /** Origin used for absolute URLs (default: the project's site, `https://<project>.getnothing.dev`). */
   siteUrl?: string;
+  /**
+   * The site's languages (default `['en']`). The default one is served at `/`, each other under `/<locale>/`, from
+   * `<contentDir>/<locale>/`; a page without a translation shows the default language's with a notice.
+   */
+  locales?: Locale[];
+  /** The language served at `/`, and shown where a page has no translation (default `'en'`). */
+  defaultLocale?: Locale;
+  /** The config's text (title, tagline, nav, home) in the other languages. */
+  translations?: Partial<Record<Locale, SiteTranslation>>;
 }
 
 export interface ResolvedConfig {
@@ -162,4 +188,8 @@ export interface ResolvedConfig {
   llms: boolean;
   editBranch: string;
   siteUrl: string;
+  /** The default locale first. */
+  locales: Locale[];
+  defaultLocale: Locale;
+  translations: Partial<Record<Locale, SiteTranslation>>;
 }

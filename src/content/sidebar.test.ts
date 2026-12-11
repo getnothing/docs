@@ -9,7 +9,20 @@ function page(
   sidebar: PageEntry['sidebar'],
   kind: PageEntry['kind'] = 'content',
 ): PageEntry {
-  return { route, kind, file: null, title, description: null, frontmatter: {}, sidebar, editUrl: null, updated: null };
+  return {
+    route,
+    locale: 'en',
+    key: route,
+    translated: true,
+    kind,
+    file: null,
+    title,
+    description: null,
+    frontmatter: {},
+    sidebar,
+    editUrl: null,
+    updated: null,
+  };
 }
 
 const pages: PageEntry[] = [

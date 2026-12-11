@@ -9,12 +9,17 @@ export type {
   NavLink,
   PagesContext,
   ProjectId,
+  Locale,
   ResolvedConfig,
   SidebarGroup,
+  SiteTranslation,
   ThemeName,
   TocItem,
 } from './config/types.ts';
 export { normalizeBase, withBase, isExternal } from './url.ts';
+export { LOCALES, LOCALE_INFO, type LocaleInfo } from './i18n/locales.ts';
+export { MESSAGES, type Messages } from './i18n/messages.ts';
+export { useI18n, type I18n } from './i18n/context.tsx';
 export { Callout, type CalloutProps, type CalloutType } from './components/callout.tsx';
 export { CodeBlock } from './components/code-block.tsx';
 export { CodeGroup, type CodeGroupProps } from './components/code-group.tsx';

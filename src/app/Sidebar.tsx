@@ -4,6 +4,7 @@ import { CaretRightIcon } from '@getnothing/icons';
 import { useId, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 
 import type { SidebarNode } from '../content/navigation.ts';
+import { useI18n } from '../i18n/context.tsx';
 import { withBase } from '../url.ts';
 
 const SCROLL_KEY = 'nd-sidebar';
@@ -22,6 +23,7 @@ const contains = (node: SidebarNode, route: string): boolean =>
 /** The docs navigation. Keeps its scroll position across page loads. */
 export function Sidebar({ nodes, route, base, onNavigate }: SidebarProps) {
   const nav = useRef<HTMLElement>(null);
+  const { messages } = useI18n();
 
   useLayoutEffect(() => {
     try {
@@ -44,7 +46,7 @@ export function Sidebar({ nodes, route, base, onNavigate }: SidebarProps) {
 
   return (
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- delegated: only reacts to links, which handle the keyboard themselves
-    <nav ref={nav} className="nd-sidebar" aria-label="Docs" onClick={onClick}>
+    <nav ref={nav} className="nd-sidebar" aria-label={messages.sidebar.label} onClick={onClick}>
       <Items nodes={nodes} route={route} base={base} />
     </nav>
   );
@@ -81,6 +83,7 @@ function PageLink({ node, route, base }: { node: SidebarNode; route: string; bas
 
 function Group({ node, route, base }: { node: SidebarNode; route: string; base: string }) {
   const id = useId();
+  const { messages } = useI18n();
   const [open, setOpen] = useState(() => contains(node, route));
   const toggle = (
     <button
@@ -88,7 +91,7 @@ function Group({ node, route, base }: { node: SidebarNode; route: string; base: 
       className="nd-sidebar-toggle"
       aria-expanded={open}
       aria-controls={id}
-      aria-label={node.route ? `Show ${node.label} pages` : undefined}
+      aria-label={node.route ? messages.sidebar.showPages(node.label) : undefined}
       onClick={() => setOpen(!open)}
     >
       {!node.route && <span>{node.label}</span>}

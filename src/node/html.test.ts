@@ -1,7 +1,7 @@
 import { shell, type ShellParts } from './html.ts';
 
 const parts: ShellParts = {
-  lang: 'en',
+  locale: { lang: 'en', canonical: null, alternates: [], ogLocale: 'en_US', ogLocaleAlternates: [] },
   title: 'nothing ui',
   description: null,
   base: '/ui/',

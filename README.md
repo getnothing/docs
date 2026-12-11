@@ -48,6 +48,7 @@ getnothing site looks and behaves the same, and every ui component works in MDX 
 | Pages           | `.md` and `.mdx`, frontmatter, GitHub alerts, links between files, images    |
 | Generated pages | Pages from code, e.g. one per component from its metadata and stories        |
 | Search          | A local index of every section, opened with `⌘K`, `Ctrl K` or `/`            |
+| Languages       | English, French and Spanish: a folder per language, `hreflang`, a switcher   |
 | Checks          | Broken links, route collisions and invalid frontmatter fail the build        |
 | Accessibility   | Landmarks, a skip link, keyboard paths and axe-clean pages in light and dark |
 | Deploy          | The getnothing Pages workflow in docs mode, under any base path              |
@@ -131,12 +132,14 @@ src/
 ├── content/       routes, frontmatter, sidebar and git dates
 ├── markdown/      remark and rehype plugins: alerts, links, headings, images, title
 ├── search/        search documents, index and browser client
+├── i18n/          locales, the shell's dictionaries, language links of the head
 ├── components/    MDX components: Callout, CodeBlock, PackageManagerTabs, Steps, StoryPreview…
 ├── app/           the site shell (header, sidebar, search, home) and the client and server entries
 ├── node/          Vite config, virtual modules, dev server, build, preview
 ├── styles/        docs.css, on nothing ui tokens
 └── cli.ts         nothing-docs dev | build | preview
-docs/              this package's own site
+docs/
+└── site/          this package's own site
 test/              the fixture site, build and browser tests
 ```
 

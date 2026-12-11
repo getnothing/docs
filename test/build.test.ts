@@ -173,6 +173,126 @@ describe('build', () => {
   });
 });
 
+describe('build with locales', () => {
+  let out: string;
+
+  beforeAll(async () => {
+    const root = copy((dir) => {
+      editConfig(
+        dir,
+        "contentDir: 'docs',",
+        "contentDir: 'docs',\n  locales: ['en', 'fr', 'es'],\n  translations: { fr: { tagline: 'Un petit site.' } },",
+      );
+      mkdirSync(join(dir, 'docs', 'fr'));
+      writeFileSync(
+        join(dir, 'docs', 'fr', 'getting-started.mdx'),
+        '---\ndescription: Installer et écrire une page.\n---\n\n# Bien démarrer\n\nSuivez [le guide](../guides/setup.md) ou [la suite](./guides/index.md).\n',
+      );
+    });
+    out = (await build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: { PAGES_BASE_PATH: '/fx' } })).outDir;
+  }, 240_000);
+
+  test('prerenders every page in every locale', () => {
+    const written = files(out);
+    for (const prefix of ['', 'fr/', 'es/']) {
+      for (const path of [
+        'index.html',
+        'getting-started/index.html',
+        'guides/setup/index.html',
+        'changelog/index.html',
+        'api/greeting/index.html',
+      ]) {
+        expect(written).toContain(prefix + path);
+      }
+      expect(written).toContain(`${prefix}search-index.json`);
+      expect(written).toContain(`${prefix}llms.txt`);
+    }
+    expect(written).toContain('fr/404.html');
+    expect(written).toContain('es/404.html');
+  });
+
+  test('a translation: its language, its canonical URL and every alternate', () => {
+    const html = read(out, 'fr/getting-started/index.html');
+    expect(html).toMatch(/<html lang="fr" /);
+    expect(html).toContain('<h1>Bien démarrer</h1>');
+    expect(html).toContain('<link rel="canonical" href="https://docs.getnothing.dev/fx/fr/getting-started/">');
+    expect(html).toContain(
+      '<link rel="alternate" hreflang="en" href="https://docs.getnothing.dev/fx/getting-started/">',
+    );
+    expect(html).toContain(
+      '<link rel="alternate" hreflang="fr" href="https://docs.getnothing.dev/fx/fr/getting-started/">',
+    );
+    expect(html).toContain(
+      '<link rel="alternate" hreflang="x-default" href="https://docs.getnothing.dev/fx/getting-started/">',
+    );
+    expect(html).not.toContain('hreflang="es" href=');
+    expect(html).toContain('<meta property="og:locale" content="fr_FR">');
+    expect(html).toContain('<meta property="og:locale:alternate" content="en_US">');
+    // Links lead to pages in French, translated or not.
+    expect(html).toContain('href="/fx/fr/guides/setup/"');
+    expect(html).toContain('href="/fx/fr/guides/"');
+  });
+
+  test('the original lists its translations too', () => {
+    const html = read(out, 'getting-started/index.html');
+    expect(html).toMatch(/<html lang="en" /);
+    expect(html).toContain('<link rel="canonical" href="https://docs.getnothing.dev/fx/getting-started/">');
+    expect(html).toContain(
+      '<link rel="alternate" hreflang="fr" href="https://docs.getnothing.dev/fx/fr/getting-started/">',
+    );
+  });
+
+  test('a missing translation: English content, a notice, canonical to the English page', () => {
+    const html = read(out, 'es/getting-started/index.html');
+    expect(html).toMatch(/<html lang="es" /);
+    expect(html).toContain('Esta página aún no está traducida');
+    expect(html).toContain('<article class="nd-article" data-nd-content="" lang="en">');
+    expect(html).toContain('Welcome to the fixture.');
+    expect(html).toContain('<link rel="canonical" href="https://docs.getnothing.dev/fx/getting-started/">');
+    // The content's own links lead to the reader's locale, not back to the English site.
+    const article = html.slice(html.indexOf('<article'), html.indexOf('</article>'));
+    expect(article).toContain('href="/fx/es/guides/setup/"');
+    expect(article).not.toContain('href="/fx/guides/setup/"');
+  });
+
+  test('the sitemap lists translations only, each with its alternates', () => {
+    const sitemap = read(out, 'sitemap.xml');
+    const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    expect(urls).toContain('https://docs.getnothing.dev/fx/fr/getting-started/');
+    expect(urls).toContain('https://docs.getnothing.dev/fx/fr/');
+    expect(urls).not.toContain('https://docs.getnothing.dev/fx/es/getting-started/');
+    expect(urls).not.toContain('https://docs.getnothing.dev/fx/fr/guides/setup/');
+    expect(urls.some((url) => url?.includes('/es/'))).toBe(false);
+    expect(sitemap).toContain(
+      '<xhtml:link rel="alternate" hreflang="fr" href="https://docs.getnothing.dev/fx/fr/getting-started/"/>',
+    );
+  });
+
+  test('each locale has its search index and llms.txt', () => {
+    expect(read(out, 'fr/search-index.json')).toContain('/fr/getting-started/');
+    expect(read(out, 'fr/search-index.json')).not.toContain('"/getting-started/"');
+    expect(read(out, 'es/search-index.json')).toContain('/es/guides/setup/');
+    const llms = read(out, 'fr/llms.txt');
+    expect(llms).toContain('> Un petit site.');
+    expect(llms).toContain(
+      '- [Bien démarrer](https://docs.getnothing.dev/fx/fr/getting-started/): Installer et écrire une page.',
+    );
+    expect(read(out, 'llms.txt')).toContain('- [fr](https://docs.getnothing.dev/fx/fr/llms.txt)');
+  });
+
+  test('the header switches language on the same page', () => {
+    const html = read(out, 'es/guides/setup/index.html');
+    expect(html).toContain('<nav class="nd-locales nd-header-locales" aria-label="Idioma">');
+    expect(html).toMatch(/<a href="\/fx\/fr\/guides\/setup\/" lang="fr" hrefLang="fr">FR/i);
+    expect(html).toMatch(/<a href="\/fx\/es\/guides\/setup\/" lang="es" hrefLang="es" aria-current="page">ES/i);
+  });
+
+  test('the 404 of each locale speaks its language', () => {
+    expect(read(out, 'fr/404.html')).toContain('Page introuvable');
+    expect(read(out, '404.html')).toContain('Page not found');
+  });
+});
+
 describe('build failures and options', () => {
   test('a broken link fails the build and names the page', async () => {
     const root = copy((dir) =>

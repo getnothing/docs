@@ -139,3 +139,25 @@ custom title:
   </Button>
   <Badge tone="success">Badge</Badge>
 </div>
+
+## Translations
+
+With `locales` in the config, a translation is the same file under a folder named after its language:
+
+```text
+docs/site/
+  getting-started.mdx        /getting-started/      English, the default locale
+  fr/getting-started.mdx     /fr/getting-started/   its French translation
+  es/                        /es/getting-started/   no file yet: the English page, with a notice
+```
+
+- Every page exists in every language. Until it is translated, a page shows the default language's content with a
+  "not translated yet" notice, points search engines to the original (`canonical`) and stays out of that language's
+  sitemap and `llms.txt`. Its links still lead to pages in the reader's language.
+- A translation's path below `fr/` must match its original's: a file with no original fails the build.
+- Links between pages stay in the reader's language: `[Setup](./guides/setup.md)` in `fr/getting-started.mdx` leads
+  to `/fr/guides/setup/`, translated or not. Files next to the original, such as images, are reached with `../`.
+- Frontmatter is per file: give the translation its own `title`, `description` and `sidebar_label`.
+
+The header lists the languages as links to the current page in each. Nothing redirects on the reader's language: the
+choice is only remembered to offer, on `/`, the home in the language they picked.
