@@ -54,6 +54,7 @@ const project = (
 export const PROJECT_ACCENTS: Readonly<Record<ProjectId, string>> = {
   ui: '#2f4bd8',
   icons: '#f5c518',
+  charts: '#a3e635',
   cli: '#ff6a1a',
   mcp: '#7b3fe4',
   config: '#3ddc97',
@@ -85,6 +86,15 @@ export const PROJECTS: readonly Project[] = [
     'packages/icons',
     true,
     '{icons} icons in six styles, as tree-shakable React components that render on the server. One provider sets the style for a whole app.',
+  ),
+  project(
+    'charts',
+    'nothing charts',
+    'Libraries',
+    'development',
+    'packages/charts',
+    true,
+    'Accessible charts for nothing ui on our own SVG: server-rendered sparklines, patterns so colour is never the only cue, keyboard data points and a data table.',
   ),
   project(
     'config',
