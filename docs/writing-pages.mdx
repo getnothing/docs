@@ -1,0 +1,141 @@
+---
+description: Frontmatter, links, code, admonitions and the components available in MDX.
+order: 3
+---
+
+# Writing pages
+
+A page is a `.md` or `.mdx` file in the content folder. Files and folders whose name starts with `_` or `.` are not
+pages: use them for partials.
+
+## Frontmatter
+
+```md
+---
+title: Theming
+description: One CSS file of custom properties.
+order: 2
+sidebar_label: Themes
+hidden: false
+---
+```
+
+| Field           | Effect                                                                         |
+| --------------- | ------------------------------------------------------------------------------ |
+| `title`         | The page title. Without it, the first `# heading` is used, then the file name. |
+| `description`   | Shown under the title, in search results, `llms.txt` and `<meta>`.             |
+| `order`         | Position in the sidebar; pages without one come last, by title.                |
+| `sidebar_label` | A shorter label for the sidebar.                                               |
+| `hidden`        | Left out of the sidebar, the sitemap, `llms.txt` and the search index.         |
+
+The page's leading `# heading` is the title: the layout shows it, so it is not rendered twice.
+
+## Links and images
+
+Link to other pages by their file, as on GitHub: `[Theming](./theming.md)` becomes `/ui/theming/` once built, anchors
+included. A link to a repository file that is not a page, such as `../src/button.tsx`, opens it on GitHub. Images next
+to the page are bundled: `![Diagram](./diagram.png)`.
+
+## Code
+
+Fenced code blocks are highlighted at build time, in light and dark, and get a copy button.
+
+```tsx
+import { Button } from '@getnothing/ui';
+
+export function Save() {
+  return <Button>Save</Button>;
+}
+```
+
+## Admonitions
+
+GitHub alerts become callouts, in `.md` and `.mdx` alike:
+
+```md
+> [!WARNING]
+> Changing the theme reloads every stylesheet.
+```
+
+> [!NOTE]
+> Useful information to know even when skimming.
+
+> [!TIP]
+> A better or easier way to do something.
+
+> [!IMPORTANT]
+> Something needed to succeed.
+
+> [!WARNING]
+> Something that needs attention right away.
+
+> [!CAUTION]
+> The risk of something going wrong.
+
+## Components
+
+In MDX, every [nothing ui](https://getnothing.github.io/ui/) component and the components below work without an import.
+
+### PackageManagerTabs
+
+One command for pnpm, npm, yarn and bun. The reader's choice applies to every block and is remembered.
+
+```mdx
+<PackageManagerTabs command="add" args="@getnothing/ui" />
+```
+
+<PackageManagerTabs command="add" args="@getnothing/ui" />
+
+### CodeGroup
+
+Several code blocks behind tabs.
+
+````mdx
+<CodeGroup titles={['Claude Code', 'Codex']}>
+
+```sh
+claude mcp add nothing -- npx @getnothing/mcp
+```
+
+```sh
+codex mcp add nothing -- npx @getnothing/mcp
+```
+
+</CodeGroup>
+````
+
+<CodeGroup titles={['Claude Code', 'Codex']}>
+
+```sh
+claude mcp add nothing -- npx @getnothing/mcp
+```
+
+```sh
+codex mcp add nothing -- npx @getnothing/mcp
+```
+
+</CodeGroup>
+
+### Steps
+
+A numbered procedure: each `###` heading and what follows it is a step. [Getting started](./getting-started.mdx) uses
+it.
+
+### Kbd and Callout
+
+<Kbd>⌘K</Kbd> opens the search. `<Callout type="tip" title="Shortcut">` is the component behind admonitions, for a
+custom title:
+
+<Callout type="tip" title="Shortcut">
+  Press <Kbd>/</Kbd> anywhere to search.
+</Callout>
+
+### nothing ui
+
+<div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+  <Button>Primary</Button>
+  <Button variant="outline" tone="neutral">
+    Outline
+  </Button>
+  <Badge tone="success">Badge</Badge>
+</div>

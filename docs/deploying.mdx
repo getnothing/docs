@@ -1,0 +1,50 @@
+---
+description: Publish the site to GitHub Pages with the shared workflow.
+order: 5
+---
+
+# Deploying
+
+getnothing repositories publish their site with the reusable Pages workflow of
+[getnothing/config](https://github.com/getnothing/config). In docs mode it checks out the repository with its full
+history (pages show the date of their last commit), builds the packages, runs the optional `command`, then
+`nothing-docs build` with `PAGES_BASE_PATH` set to the site's path.
+
+```yaml
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  pages:
+    uses: getnothing/config/.github/workflows/package-pages.yml@main
+    with:
+      path: packages/ui
+      filter: '@getnothing/ui'
+      docs: true
+```
+
+| Input     | Docs mode                                                                    |
+| --------- | ---------------------------------------------------------------------------- |
+| `path`    | The repository's folder in the monorepo; holds `docs.config.ts`.             |
+| `filter`  | Packages to build first, with their dependencies.                            |
+| `docs`    | `true` builds with nothing docs.                                             |
+| `command` | Optional, run before the build from the repository folder.                   |
+| `output`  | Where the site is written, relative to the repository (default `dist/site`). |
+| `extra`   | A folder copied over the built site, e.g. a Storybook build.                 |
+
+## Base path
+
+GitHub Pages serves a project site under `/<repo>/`. Every link, script and stylesheet goes through the base, so the
+same build cannot serve two paths: build with the `PAGES_BASE_PATH` the site will have.
+
+```sh
+PAGES_BASE_PATH=/ui nothing-docs build
+PAGES_BASE_PATH=/ui nothing-docs preview
+```
+
+## Checks
+
+The build fails on a link to a missing page, a static file that collides with a generated one, an invalid
+frontmatter field, a route served by two pages, or an unknown feature icon. Each message names the file at fault.
