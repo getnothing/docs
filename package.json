@@ -11,7 +11,7 @@
     "static-site",
     "vite"
   ],
-  "homepage": "https://getnothing.github.io/docs/",
+  "homepage": "https://docs.getnothing.dev/",
   "bugs": "https://github.com/getnothing/docs/issues",
   "license": "MIT",
   "author": "Théo BIET",

@@ -56,7 +56,7 @@ export function App({ site, route, Page, pageProps, toc, icons }: AppProps) {
           <p className="nd-footer-brand">{site.config.title}</p>
           <p>
             <a href={site.config.repoUrl}>{site.config.repo}</a> · MIT licence · Built with{' '}
-            <a href="https://getnothing.github.io/docs/">nothing docs</a>
+            <a href="https://docs.getnothing.dev/">nothing docs</a>
           </p>
         </div>
       </footer>

@@ -204,11 +204,12 @@ folder name), then the changelog. Pages are sorted by their `order` frontmatter,
     {
       name: 'siteUrl',
       type: 'string',
-      default: "'https://getnothing.github.io'",
+      default: "the project's site, e.g. 'https://ui.getnothing.dev'",
       description: 'Origin of the absolute URLs in `sitemap.xml` and `llms.txt`.',
     },
   ]}
 />
 
-The base path comes from the `PAGES_BASE_PATH` environment variable (`/ui` gives `/ui/`), not from the config: the
-same config serves a project site, a preview and a local build.
+The base path comes from the `PAGES_BASE_PATH` environment variable (`/ui` gives `/ui/`; empty or unset gives `/`), not
+from the config: the same config serves a project site, a preview and a local build. The getnothing sites are served
+at the root of their own domain (`ui.getnothing.dev`, `getnothing.dev` for the org landing), so their base is `/`.

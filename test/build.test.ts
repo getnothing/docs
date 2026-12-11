@@ -147,21 +147,22 @@ describe('build', () => {
       for (const url of rootRelativeUrls(read(rootBase, path))) expect(url, `${path}: ${url}`).not.toMatch(/^\/\//);
     }
     expect(read(rootBase, 'getting-started/index.html')).toContain('href="/guides/setup/"');
+    expect(read(rootBase, 'sitemap.xml')).toContain('<loc>https://docs.getnothing.dev/getting-started/</loc>');
   });
 
   test('lists absolute URLs in the sitemap', () => {
     const urls = [...read(based, 'sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-    expect(urls).toContain('https://getnothing.github.io/docs-fixture/');
-    expect(urls).toContain('https://getnothing.github.io/docs-fixture/getting-started/');
-    expect(urls).toContain('https://getnothing.github.io/docs-fixture/api/greeting/');
-    expect(urls).not.toContain('https://getnothing.github.io/docs-fixture/404/');
+    expect(urls).toContain('https://docs.getnothing.dev/docs-fixture/');
+    expect(urls).toContain('https://docs.getnothing.dev/docs-fixture/getting-started/');
+    expect(urls).toContain('https://docs.getnothing.dev/docs-fixture/api/greeting/');
+    expect(urls).not.toContain('https://docs.getnothing.dev/docs-fixture/404/');
   });
 
   test('writes llms.txt and the search index', () => {
     const llms = read(based, 'llms.txt');
     expect(llms).toMatch(/^# Fixture\n\n> A small site/);
     expect(llms).toContain(
-      '- [Getting started](https://getnothing.github.io/docs-fixture/getting-started/): Install the package',
+      '- [Getting started](https://docs.getnothing.dev/docs-fixture/getting-started/): Install the package',
     );
     const index: unknown = JSON.parse(read(based, 'search-index.json'));
     expect(JSON.stringify(index)).toContain('/guides/setup/');

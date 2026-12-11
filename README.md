@@ -3,7 +3,7 @@
   <h1>nothing docs</h1>
   <p><strong>Documentation sites for every getnothing project, built from Markdown and prerendered.</strong></p>
   <p>Markdown and MDX in, a static, searchable, accessible site out, styled with nothing ui and ready for GitHub Pages.</p>
-  <p><a href="https://getnothing.github.io/docs/">Website</a> · <a href="https://getnothing.github.io/docs/getting-started/">Docs</a> · <a href="CHANGELOG.md">Changelog</a></p>
+  <p><a href="https://docs.getnothing.dev/">Website</a> · <a href="https://docs.getnothing.dev/getting-started/">Docs</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 [![Release](https://img.shields.io/github/v/release/getnothing/docs?color=0e5a85)](https://github.com/getnothing/docs/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-44474a)](LICENSE)
@@ -107,7 +107,7 @@ pnpm exec nothing-docs build     # dist/site
 pnpm exec nothing-docs preview   # serve dist/site as GitHub Pages would
 ```
 
-Everything else, from frontmatter to the Pages workflow, is on [the website](https://getnothing.github.io/docs/).
+Everything else, from frontmatter to the Pages workflow, is on [the website](https://docs.getnothing.dev/).
 
 ## 🛠️ Build from source
 

@@ -131,7 +131,7 @@ export interface DocsConfig {
   llms?: boolean;
   /** Branch of "Edit on GitHub" links (default `'main'`). */
   editBranch?: string;
-  /** Origin used for absolute URLs (default `'https://getnothing.github.io'`). */
+  /** Origin used for absolute URLs (default: the project's site, `https://<project>.getnothing.dev`). */
   siteUrl?: string;
 }
 

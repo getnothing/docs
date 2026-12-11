@@ -34,13 +34,20 @@ jobs:
 | `output`  | Where the site is written, relative to the repository (default `dist/site`). |
 | `extra`   | A folder copied over the built site, e.g. a Storybook build.                 |
 
-## Base path
+## Domain and base path
 
-GitHub Pages serves a project site under `/<repo>/`. Every link, script and stylesheet goes through the base, so the
-same build cannot serve two paths: build with the `PAGES_BASE_PATH` the site will have.
+Every getnothing site has its own domain: the org landing at `getnothing.dev`, each project on a subdomain
+(`ui.getnothing.dev`, `docs.getnothing.dev`, …). The repository's Pages settings hold the custom domain, so the
+workflow builds with an empty `PAGES_BASE_PATH` and the site is served from `/`. The absolute URLs in `sitemap.xml`
+and `llms.txt` use the project's domain by default; set [`siteUrl`](./configuration.mdx) for any other.
+
+Without a custom domain, GitHub Pages serves a project site under `/<repo>/` and the workflow sets
+`PAGES_BASE_PATH=/<repo>`. Every link, script and stylesheet goes through the base, so the same build cannot serve two
+paths: build with the base the site will have.
 
 ```sh
-PAGES_BASE_PATH=/ui nothing-docs build
+nothing-docs build                       # served from /
+PAGES_BASE_PATH=/ui nothing-docs build   # served from /ui/
 PAGES_BASE_PATH=/ui nothing-docs preview
 ```
 

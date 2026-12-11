@@ -32,8 +32,8 @@ The page's leading `# heading` is the title: the layout shows it, so it is not r
 
 ## Links and images
 
-Link to other pages by their file, as on GitHub: `[Theming](./theming.md)` becomes `/ui/theming/` once built, anchors
-included. A link to a repository file that is not a page, such as `../src/button.tsx`, opens it on GitHub. Images next
+Link to other pages by their file, as on GitHub: `[Theming](./theming.md)` becomes `/theming/` once built (behind the
+base path, if any), anchors included. A link to a repository file that is not a page, such as `../src/button.tsx`, opens it on GitHub. Images next
 to the page are bundled: `![Diagram](./diagram.png)`.
 
 ## Code
@@ -74,7 +74,7 @@ GitHub alerts become callouts, in `.md` and `.mdx` alike:
 
 ## Components
 
-In MDX, every [nothing ui](https://getnothing.github.io/ui/) component and the components below work without an import.
+In MDX, every [nothing ui](https://ui.getnothing.dev/) component and the components below work without an import.
 
 ### PackageManagerTabs
 

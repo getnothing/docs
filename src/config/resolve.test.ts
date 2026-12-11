@@ -50,7 +50,7 @@ describe('resolveConfig', () => {
     expect(config.nav).toEqual([]);
     expect(config.sidebar).toBe('auto');
     expect(config.static).toEqual([]);
-    expect(config.siteUrl).toBe('https://getnothing.github.io');
+    expect(config.siteUrl).toBe('https://ui.getnothing.dev');
     expect(config.base).toBe('/');
     expect(config.version).toBeNull();
     expect(config.changelog).toBeNull();
@@ -58,6 +58,19 @@ describe('resolveConfig', () => {
     expect(config.css).toBeNull();
     expect(config.pages).toBeNull();
     expect(config.repoUrl).toBe('https://github.com/getnothing/ui');
+  });
+
+  test("defaults siteUrl to the project's own origin, the landing at the apex", async () => {
+    const root = tempRoot();
+    await expect(resolveConfig(root, { ...base, project: 'cli' }, {})).resolves.toMatchObject({
+      siteUrl: 'https://cli.getnothing.dev',
+    });
+    await expect(resolveConfig(root, { ...base, project: 'website' }, {})).resolves.toMatchObject({
+      siteUrl: 'https://getnothing.dev',
+    });
+    await expect(resolveConfig(root, { ...base, siteUrl: 'https://example.com/' }, {})).resolves.toMatchObject({
+      siteUrl: 'https://example.com',
+    });
   });
 
   test('reads the version from a package.json', async () => {

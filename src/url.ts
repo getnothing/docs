@@ -1,4 +1,5 @@
-// Every internal URL of a site goes through withBase: GitHub Pages serves project sites under /<repo>/.
+// Every internal URL of a site goes through withBase: GitHub Pages serves a project site without a custom domain under
+// /<repo>/.
 
 /** True for URLs that leave the site: a scheme (`https:`, `mailto:`) or protocol-relative `//host`. */
 export function isExternal(href: string): boolean {

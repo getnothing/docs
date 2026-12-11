@@ -45,6 +45,14 @@ describe('PROJECTS', () => {
     }
   });
 
+  test('sites live on getnothing.dev, the org landing at the apex', () => {
+    const sites = Object.fromEntries(PROJECTS.map((project) => [project.id, project.site]));
+    expect(sites.website).toBe('https://getnothing.dev/');
+    expect(sites.ui).toBe('https://ui.getnothing.dev/');
+    expect(sites.storybook).toBe('https://storybook.getnothing.dev/');
+    expect(sites.skills).toBeNull();
+  });
+
   test('every project links its repository', () => {
     for (const project of PROJECTS) expect(project.repo).toBe(`https://github.com/getnothing/${project.id}`);
   });
