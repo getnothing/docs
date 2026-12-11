@@ -1,3 +1,5 @@
+import type { IconName } from '@getnothing/icons/dynamic';
+
 export type ProjectId =
   | 'ui'
   | 'icons'
@@ -30,7 +32,7 @@ export interface HomeFeature {
   title: string;
   description: string;
   /** A `@getnothing/icons` name, e.g. `'palette'`. */
-  icon?: string;
+  icon?: IconName;
 }
 
 export interface HomeConfig {

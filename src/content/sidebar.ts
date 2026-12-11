@@ -1,12 +1,10 @@
 import { ConfigError } from '../config/resolve.ts';
 import type { SidebarGroup } from '../config/types.ts';
+import type { SidebarNode } from './navigation.ts';
 import type { PageEntry } from './routes.ts';
 
-export interface SidebarNode {
-  label: string;
-  route?: string;
-  children?: SidebarNode[];
-}
+export type { SidebarNode } from './navigation.ts';
+export { prevNext } from './navigation.ts';
 
 const byOrderThenLabel = (a: { order: number; label: string }, b: { order: number; label: string }) =>
   a.order - b.order || a.label.localeCompare(b.label);
@@ -68,22 +66,4 @@ function entry(page: PageEntry): { order: number; label: string; node: SidebarNo
 
 function leaf(page: PageEntry): SidebarNode {
   return { label: page.sidebar?.label ?? page.title, route: page.route };
-}
-
-function flatten(nodes: SidebarNode[]): SidebarNode[] {
-  return nodes.flatMap((node) => [
-    ...(node.route ? [{ label: node.label, route: node.route }] : []),
-    ...flatten(node.children ?? []),
-  ]);
-}
-
-/** Previous and next pages of `route` in reading order. */
-export function prevNext(
-  sidebar: SidebarNode[],
-  route: string,
-): { prev: SidebarNode | null; next: SidebarNode | null } {
-  const order = flatten(sidebar);
-  const index = order.findIndex((node) => node.route === route);
-  if (index === -1) return { prev: null, next: null };
-  return { prev: order[index - 1] ?? null, next: order[index + 1] ?? null };
 }

@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { ProjectId } from './config/types.ts';
-import { findMonorepoRoot, PROJECTS, projectDescription, readProjectVersions } from './projects.ts';
+import { findMonorepoRoot, readProjectVersions } from './project-versions.ts';
+import { PROJECTS, projectDescription } from './projects.ts';
 
 const IDS: ProjectId[] = [
   'ui',
