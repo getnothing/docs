@@ -1,8 +1,8 @@
 ---
 version: 1
-slug: "src-app-home-tsx"
-primary_target: "src/app/Home.tsx"
-related_targets: ["src/app/DocPage.tsx","src/app/App.tsx","src/styles/docs.css"]
+slug: 'src-app-home-tsx'
+primary_target: 'src/app/Home.tsx'
+related_targets: ['src/app/DocPage.tsx', 'src/app/App.tsx', 'src/styles/docs.css']
 ---
 
 # Surface: getnothing sites (project homes, org landing, doc pages)
