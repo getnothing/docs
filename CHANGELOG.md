@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.1.2
+
+### Patch Changes
+
+- 09bae4f: Every table's scroll region is named after its section, uniquely; TableScroll is available in MDX
+
 ## 0.1.1
 
 ### Patch Changes
