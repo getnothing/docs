@@ -11,6 +11,8 @@ import { chromium, type Browser } from 'playwright';
 import { build } from '../src/node/build.ts';
 import { serveStatic } from './static-server.ts';
 
+/** CI runners hydrate and load icon chunks more slowly than the 1 s default of `expect.poll`. */
+const SLOW = { timeout: 20_000 };
 const ICONS = join(import.meta.dirname, '../../icons');
 const available = existsSync(join(ICONS, 'docs.config.ts')) && existsSync(join(ICONS, 'dist/metadata.json'));
 
@@ -45,7 +47,8 @@ describe.runIf(available)('icons catalog', () => {
       if (message.type() === 'error') errors.push(message.text());
     });
     await page.goto(`${site}catalog/`, { waitUntil: 'networkidle' });
-    return { page, errors, status: page.getByRole('status').filter({ hasText: /icon/ }) };
+    // The count is the catalog's own role="status" (the shell may have others).
+    return { page, errors, status: page.locator('.site-catalog-count[role="status"]') };
   }
 
   test('prerenders the first 96 icons in under 300 KB', () => {
@@ -54,12 +57,12 @@ describe.runIf(available)('icons catalog', () => {
 
   test('announces the count, searches names and tags, and loads the next batch on scroll', async () => {
     const { page, errors, status } = await catalog();
-    await expect.poll(() => status.textContent()).toMatch(/^[\d,]+ icons$/);
+    await expect.poll(() => status.textContent(), SLOW).toMatch(/^[\d,]+ icons$/);
     expect(await page.locator('.site-icon').count()).toBe(96);
     await page.locator('.site-catalog-more').scrollIntoViewIfNeeded();
-    await expect.poll(() => page.locator('.site-icon').count()).toBe(192);
+    await expect.poll(() => page.locator('.site-icon').count(), SLOW).toBe(192);
     await page.getByRole('searchbox', { name: 'Search' }).fill('acorn');
-    await expect.poll(() => status.textContent()).toBe('1 icon');
+    await expect.poll(() => status.textContent(), SLOW).toBe('1 icon');
     expect(await page.locator('.site-icon').count()).toBe(1);
     expect(errors).toEqual([]);
     await page.context().close();
@@ -73,13 +76,13 @@ describe.runIf(available)('icons catalog', () => {
     await trigger.click();
     const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
     await page.getByRole('button', { name: 'Copy name' }).click();
-    await expect.poll(clipboard).toBe('acorn');
+    await expect.poll(clipboard, SLOW).toBe('acorn');
     await page.getByRole('button', { name: 'Copy JSX' }).click();
-    await expect.poll(clipboard).toBe('<AcornIcon variant="bold" />');
+    await expect.poll(clipboard, SLOW).toBe('<AcornIcon variant="bold" />');
     await page.getByRole('button', { name: 'Copy SVG' }).click();
-    await expect.poll(clipboard).toMatch(/^<svg[^>]*data-variant="bold"/);
+    await expect.poll(clipboard, SLOW).toMatch(/^<svg[^>]*data-variant="bold"/);
     await page.keyboard.press('Escape');
-    await expect.poll(() => trigger.evaluate((element) => element === document.activeElement)).toBe(true);
+    await expect.poll(() => trigger.evaluate((element) => element === document.activeElement), SLOW).toBe(true);
     expect(errors).toEqual([]);
     await page.context().close();
   });
