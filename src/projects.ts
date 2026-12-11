@@ -52,7 +52,8 @@ const project = (
   translations,
   status,
   site: hasSite ? `${projectOrigin(id)}/` : null,
-  siteLocales: hasSite ? SITE_LOCALES : ['en'],
+  // A project translated here has its site translated too; a new one links to its English site until it is.
+  siteLocales: hasSite && Object.keys(translations).length > 0 ? SITE_LOCALES : ['en'],
   repo: `https://github.com/getnothing/${id}`,
   path,
 });

@@ -79,6 +79,17 @@ describe('PROJECTS', () => {
     expect(ui && projectHref(ui, 'fr')).toBe('https://ui.getnothing.dev/fr/');
     expect(skills && projectHref(skills, 'es')).toBe('https://github.com/getnothing/skills');
   });
+
+  test('every project with a site in French and Spanish has its description in both', () => {
+    for (const project of PROJECTS.filter((entry) => entry.siteLocales.length > 1)) {
+      expect(Object.keys(project.translations).sort(), project.id).toEqual(['es', 'fr']);
+    }
+  });
+
+  test('a project with a site but no translation links to its English site', () => {
+    const untranslated = { ...PROJECTS.find((project) => project.id === 'ui')!, siteLocales: ['en' as const] };
+    expect(projectHref(untranslated, 'fr')).toBe('https://ui.getnothing.dev/');
+  });
 });
 
 describe('PROJECT_ACCENTS', () => {
