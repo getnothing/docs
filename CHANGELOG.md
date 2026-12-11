@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.1.3
+
+### Patch Changes
+
+- 3917b9f: Sites can import the getnothing packages @getnothing/docs depends on (ui, icons) without depending on them
+
 ## 0.1.2
 
 ### Patch Changes
