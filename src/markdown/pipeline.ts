@@ -11,6 +11,7 @@ import { remarkAdmonitions } from './admonitions.ts';
 import { rehypeHeadings } from './headings.ts';
 import { remarkImages } from './images.ts';
 import { remarkLinks } from './links.ts';
+import { rehypeTableLabels } from './tables.ts';
 import { remarkTitle } from './title.ts';
 
 // The high-contrast light theme: github-light keywords fall under 4.5:1 on the code background.
@@ -54,6 +55,6 @@ export function mdxOptions(config: ResolvedConfig, routesByFile: Map<string, str
       [remarkImages, { base: config.base }],
     ],
     // Raw HTML in `.md` pages (a README's <details>, <kbd>) is kept; MDX nodes pass through untouched.
-    rehypePlugins: [[rehypeRaw, { passThrough: MDX_NODES }], rehypeHeadings, shikiPlugin()],
+    rehypePlugins: [[rehypeRaw, { passThrough: MDX_NODES }], rehypeHeadings, rehypeTableLabels, shikiPlugin()],
   };
 }

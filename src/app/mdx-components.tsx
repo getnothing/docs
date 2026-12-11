@@ -25,9 +25,10 @@ export const mdxComponents: Record<string, unknown> = {
   Steps,
   StoryPreview,
   pre: CodeBlock,
-  table: (props: ComponentProps<'table'>) => (
-    <TableScroll>
+  table: ({ 'data-label': label, ...props }: ComponentProps<'table'> & { 'data-label'?: string }) => (
+    <TableScroll label={label}>
       <table {...props} />
     </TableScroll>
   ),
+  TableScroll,
 };

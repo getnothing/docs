@@ -104,10 +104,12 @@ describe('build', () => {
     expect(html).toContain('--shiki-light:');
   });
 
-  test('Markdown tables scroll in a focusable region', () => {
-    expect(read(based, 'guides/setup/index.html')).toMatch(
-      /<div class="nd-table-scroll" role="region" aria-label="Table" tabindex="0"><table>/,
+  test('Markdown tables scroll in a focusable region named after their section, uniquely', () => {
+    const html = read(based, 'guides/setup/index.html');
+    expect(html).toMatch(
+      /<div class="nd-table-scroll" role="region" aria-label="Requirements table" tabindex="0"><table>/,
     );
+    expect(html).toContain('aria-label="Requirements table 2"');
   });
 
   test('keeps raw HTML in Markdown pages', () => {
