@@ -10,6 +10,7 @@ import { PROJECT_ACCENTS, PROJECTS, projectDescription, projectHref } from './pr
 const IDS: ProjectId[] = [
   'ui',
   'icons',
+  'charts',
   'config',
   'cli',
   'mcp',

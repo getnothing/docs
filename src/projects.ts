@@ -65,6 +65,7 @@ const project = (
 export const PROJECT_ACCENTS: Readonly<Record<ProjectId, string>> = {
   ui: '#2f4bd8',
   icons: '#f5c518',
+  charts: '#a3e635',
   cli: '#ff6a1a',
   mcp: '#7b3fe4',
   config: '#3ddc97',
@@ -104,6 +105,15 @@ export const PROJECTS: readonly Project[] = [
       fr: '{icons} icônes en six styles, sous forme de composants React compatibles avec le tree-shaking et rendus côté serveur. Un seul provider fixe le style de toute une app.',
       es: '{icons} iconos en seis estilos, como componentes de React compatibles con tree-shaking que se renderizan en el servidor. Un solo provider fija el estilo de toda una app.',
     },
+  ),
+  project(
+    'charts',
+    'nothing charts',
+    'Libraries',
+    'development',
+    'packages/charts',
+    true,
+    'Accessible charts for nothing ui on our own SVG: server-rendered sparklines, patterns so colour is never the only cue, keyboard data points and a data table.',
   ),
   project(
     'config',

@@ -7,6 +7,7 @@ export type { Locale } from '../i18n/locales.ts';
 export type ProjectId =
   | 'ui'
   | 'icons'
+  | 'charts'
   | 'config'
   | 'cli'
   | 'mcp'
