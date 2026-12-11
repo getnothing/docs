@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.3.1
+
+### Patch Changes
+
+- 825ab4c: Add nothing charts to the projects: the switcher, the org landing and the charts.getnothing.dev origin.
+
 ## 0.3.0
 
 ### Minor Changes
