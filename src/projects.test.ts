@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { contrastRatio, readableOn } from './color.ts';
 import type { ProjectId } from './config/types.ts';
 import { findMonorepoRoot, readProjectVersions } from './project-versions.ts';
-import { PROJECT_ACCENTS, PROJECTS, projectDescription } from './projects.ts';
+import { PROJECT_ACCENTS, PROJECTS, projectDescription, projectHref } from './projects.ts';
 
 const IDS: ProjectId[] = [
   'ui',
@@ -60,6 +60,24 @@ describe('PROJECTS', () => {
   test('fills the icon count into descriptions', () => {
     const icons = PROJECTS.find((project) => project.id === 'icons');
     expect(icons && projectDescription(icons, 1512)).toMatch(/^1,512 icons/);
+  });
+
+  test('describes every project in French and Spanish, the icon count formatted for the language', () => {
+    for (const project of PROJECTS) {
+      expect(project.translations.fr, project.id).toBeTruthy();
+      expect(project.translations.es, project.id).toBeTruthy();
+    }
+    const icons = PROJECTS.find((project) => project.id === 'icons');
+    expect(icons && projectDescription(icons, 1512, 'fr-FR', 'fr')).toMatch(/^1\u202f512 icônes/);
+    expect(icons && projectDescription(icons, 1512, 'es-ES', 'es')).toMatch(/^1512 iconos/);
+  });
+
+  test("links a project's site in the reader's language, its repository when it has no site", () => {
+    const ui = PROJECTS.find((project) => project.id === 'ui');
+    const skills = PROJECTS.find((project) => project.id === 'skills');
+    expect(ui && projectHref(ui, 'en')).toBe('https://ui.getnothing.dev/');
+    expect(ui && projectHref(ui, 'fr')).toBe('https://ui.getnothing.dev/fr/');
+    expect(skills && projectHref(skills, 'es')).toBe('https://github.com/getnothing/skills');
   });
 });
 
