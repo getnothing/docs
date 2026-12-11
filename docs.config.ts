@@ -18,7 +18,7 @@ export default {
   tagline: 'Documentation sites for every getnothing project, built from Markdown and prerendered.',
   repo: 'getnothing/docs',
   version: { from: 'package.json' },
-  contentDir: 'docs',
+  contentDir: 'docs/site',
   changelog: './CHANGELOG.md',
   home: {
     install: 'pnpm add -D @getnothing/docs',
