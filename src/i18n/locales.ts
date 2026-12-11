@@ -47,5 +47,6 @@ export function splitRoute(setup: LocaleSetup, route: string): { locale: Locale;
   const first = route.split('/')[1];
   const locale = setup.locales.find((candidate) => candidate !== setup.defaultLocale && candidate === first);
   if (locale === undefined) return { locale: setup.defaultLocale, key: route };
-  return { locale, key: route.slice(locale.length + 1) };
+  // `/fr` is the locale's home, like `/fr/`.
+  return { locale, key: route.slice(locale.length + 1) || '/' };
 }

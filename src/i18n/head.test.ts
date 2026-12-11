@@ -61,7 +61,9 @@ describe('localeHead', () => {
     expect(head.lang).toBe('es');
     expect(head.canonical).toBe('https://docs.getnothing.dev/a/');
     expect(head.alternates.map((link) => link.hreflang)).toEqual(['en', 'fr', 'x-default']);
-    expect(head.ogLocaleAlternates).toEqual(['en_US', 'fr_FR']);
+    // og:locale is the content's language; the reader's locale is an alternate.
+    expect(head.ogLocale).toBe('en_US');
+    expect(head.ogLocaleAlternates).toEqual(['es_ES', 'fr_FR']);
   });
 
   test('the 404 has no canonical and no alternates', () => {

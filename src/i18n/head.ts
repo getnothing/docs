@@ -42,13 +42,17 @@ export function localeHead(site: Pick<SiteData, 'config' | 'pages'>, page: SiteP
           ...(original ? [{ hreflang: 'x-default', href: absoluteUrl(config, original.route) }] : []),
         ]
       : [];
+  // A page shown untranslated is in the default locale's language: that is its og:locale, the reader's an alternate.
+  const contentLocale = page.translated ? page.locale : config.defaultLocale;
+  const otherLocales = [
+    ...(contentLocale === page.locale ? [] : [page.locale]),
+    ...versions.map((version) => version.locale).filter((locale) => locale !== contentLocale && locale !== page.locale),
+  ];
   return {
     lang: page.locale,
     canonical: absoluteUrl(config, canonical),
     alternates,
-    ogLocale,
-    ogLocaleAlternates: versions
-      .filter((version) => version.locale !== page.locale)
-      .map((version) => LOCALE_INFO[version.locale].og),
+    ogLocale: LOCALE_INFO[contentLocale].og,
+    ogLocaleAlternates: otherLocales.map((locale) => LOCALE_INFO[locale].og),
   };
 }

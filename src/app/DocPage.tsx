@@ -1,9 +1,10 @@
-import type { ComponentType } from 'react';
+import { useMemo, type ComponentProps, type ComponentType } from 'react';
 
 import type { TocItem } from '../config/types.ts';
 import { breadcrumbs } from '../content/navigation.ts';
 import { I18nProvider, useI18n } from '../i18n/context.tsx';
 import { withBase } from '../url.ts';
+import { localContentHref } from './localize.ts';
 import { mdxComponents } from './mdx-components.tsx';
 import { PageMeta } from './PageMeta.tsx';
 import { PrevNext } from './PrevNext.tsx';
@@ -36,6 +37,15 @@ export function DocPage({ site, page, Page, pageProps, toc }: DocPageProps) {
   const { defaultLocale } = site.config;
   // Shown untranslated: the shell speaks the page's locale, the content keeps its own language.
   const contentLang = page.translated ? undefined : defaultLocale;
+  // Its links, compiled for the default locale, lead to the pages in the reader's locale.
+  const components = useMemo(() => {
+    if (page.translated) return mdxComponents;
+    const local = localContentHref(site, page.locale);
+    return {
+      ...mdxComponents,
+      a: ({ href, ...props }: ComponentProps<'a'>) => <a {...props} href={href === undefined ? href : local(href)} />,
+    };
+  }, [site, page.translated, page.locale]);
   return (
     <div className="nd-doc">
       <div className="nd-doc-main">
@@ -57,7 +67,7 @@ export function DocPage({ site, page, Page, pageProps, toc }: DocPageProps) {
           <TocPopover items={toc} />
           {/* The content's components (callouts, copy buttons) speak the content's language. */}
           <I18nProvider locale={page.translated ? page.locale : defaultLocale}>
-            <Page {...pageProps} components={mdxComponents} />
+            <Page {...pageProps} components={components} />
           </I18nProvider>
         </article>
         <PageMeta editUrl={page.editUrl} updated={page.updated} />

@@ -249,7 +249,10 @@ describe('build with locales', () => {
     expect(html).toContain('<article class="nd-article" data-nd-content="" lang="en">');
     expect(html).toContain('Welcome to the fixture.');
     expect(html).toContain('<link rel="canonical" href="https://docs.getnothing.dev/fx/getting-started/">');
-    expect(html).toContain('href="/fx/es/guides/setup/"');
+    // The content's own links lead to the reader's locale, not back to the English site.
+    const article = html.slice(html.indexOf('<article'), html.indexOf('</article>'));
+    expect(article).toContain('href="/fx/es/guides/setup/"');
+    expect(article).not.toContain('href="/fx/guides/setup/"');
   });
 
   test('the sitemap lists translations only, each with its alternates', () => {

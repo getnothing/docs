@@ -153,7 +153,7 @@ docs/site/
 
 - Every page exists in every language. Until it is translated, a page shows the default language's content with a
   "not translated yet" notice, points search engines to the original (`canonical`) and stays out of that language's
-  sitemap and `llms.txt`.
+  sitemap and `llms.txt`. Its links still lead to pages in the reader's language.
 - A translation's path below `fr/` must match its original's: a file with no original fails the build.
 - Links between pages stay in the reader's language: `[Setup](./guides/setup.md)` in `fr/getting-started.mdx` leads
   to `/fr/guides/setup/`, translated or not. Files next to the original, such as images, are reached with `../`.

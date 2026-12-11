@@ -18,6 +18,12 @@ describe('locale routes', () => {
     expect(splitRoute(setup, '/')).toEqual({ locale: 'en', key: '/' });
   });
 
+  test('splitRoute takes routes without a trailing slash', () => {
+    expect(splitRoute(setup, '/fr')).toEqual({ locale: 'fr', key: '/' });
+    expect(splitRoute(setup, '/es/guides/setup')).toEqual({ locale: 'es', key: '/guides/setup' });
+    expect(splitRoute(setup, '/french/')).toEqual({ locale: 'en', key: '/french/' });
+  });
+
   test('only prefixes of the site count: /fr/ is a page on an English-only site', () => {
     expect(splitRoute({ locales: ['en'], defaultLocale: 'en' }, '/fr/')).toEqual({ locale: 'en', key: '/fr/' });
   });
