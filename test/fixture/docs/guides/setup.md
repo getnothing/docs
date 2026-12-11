@@ -11,6 +11,10 @@ Node 26 and pnpm 12.
 | Node | 26      |
 | pnpm | 12      |
 
+| Optional | Why   |
+| -------- | ----- |
+| git      | Dates |
+
 ## Steps
 
 1. Install.
