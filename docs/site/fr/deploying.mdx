@@ -60,3 +60,33 @@ nomme le fichier en cause.
 
 Les traductions manquantes ou périmées ne le font jamais échouer : le workflow de CI partagé les liste en
 avertissement, avec [`nothing-docs i18n`](./writing-pages.mdx#ce-quil-reste-à-traduire).
+
+Il avertit, sans échouer, de ce qui coûte à une page dans les résultats de recherche : un titre de plus de 60
+caractères, une description absente, de moins de 70 ou de plus de 160 caractères ou partagée par plusieurs pages, une
+page sans exactement un `h1`, un niveau de titre sauté, une image sans `alt` et un lien nommé « here ».
+
+## Lighthouse
+
+`scripts/lighthouse.ts` audite un site généré comme un téléphone sur une 4G lente, servi compressé en gzip comme le
+sert GitHub Pages. Il tourne dans les tests navigateur de ce dépôt et, sur les trois premières pages du sitemap, avant
+la publication de chaque site. Chaque nombre qu’il vérifie est dans son `THRESHOLDS`, et seulement là :
+
+- **Les scores** (la médiane des passes) : SEO, Accessibilité et Bonnes pratiques, et un plancher pour la Performance.
+  Ils font échouer la passe.
+- **Des budgets** qui ne dépendent pas de la machine (dans la passe médiane) : le décalage de mise en page, et les
+  octets et octets de JavaScript qu’une page transfère, par site (`--project`) : la page la plus lourde de chaque site
+  au moment où ils ont été fixés, plus 10 %. Ils font échouer la passe.
+- **La cible de Performance**, avec le Largest Contentful Paint et le Total Blocking Time, est rapportée (dans le
+  résumé du job sous GitHub Actions) et ne fait jamais échouer. Lighthouse simule un téléphone lent en multipliant le
+  temps CPU de l’hôte : ces mesures suivent donc la charge d’un runner partagé, et un 95 obligatoire échouait au hasard
+  en CI.
+
+Les audits listés sous une page en échec viennent de la passe dont le score de Performance est la médiane.
+
+```sh
+node scripts/lighthouse.ts --dir dist/site --pages /,/getting-started/ --runs 3 --project docs
+node scripts/lighthouse.ts --thresholds   # affiche THRESHOLDS en JSON
+```
+
+Quand une page grossit pour de bonnes raisons, relevez le budget de son site dans `THRESHOLDS` dans la même pull
+request, avec la nouvelle mesure.

@@ -73,4 +73,16 @@ describe('dev', () => {
       return (await response?.text())?.includes('Fixed ') ?? false;
     });
   }, 150_000);
+
+  test('serves the icons and the manifest the pages link to', async () => {
+    const server = await startDev(copy());
+    child = server.child;
+    const svg = await fetch(`${server.url}favicon.svg`, { signal: AbortSignal.timeout(30_000) });
+    expect(svg.headers.get('content-type')).toBe('image/svg+xml');
+    expect(await svg.text()).toMatch(/^<svg /);
+    const png = await fetch(`${server.url}apple-touch-icon.png`, { signal: AbortSignal.timeout(30_000) });
+    expect(png.headers.get('content-type')).toBe('image/png');
+    const manifest = await fetch(`${server.url}site.webmanifest`, { signal: AbortSignal.timeout(30_000) });
+    expect(await manifest.json()).toMatchObject({ name: 'Fixture' });
+  }, 150_000);
 });

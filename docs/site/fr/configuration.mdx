@@ -245,10 +245,10 @@ de l’organisation) : leur chemin de base est donc `/`.
     },
     {
       name: 'translations',
-      type: 'Record<locale, { title; tagline; nav; home }>',
+      type: 'Record<locale, { title; tagline; nav; home; seo }>',
       default: '{}',
       description:
-        'Le texte propre à la configuration dans une autre langue. L’accueil d’une langue compte comme traduit dès qu’elle a une entrée.',
+        'Le texte propre à la configuration dans une autre langue, `seo.title` et `seo.description` de son accueil compris. L’accueil d’une langue compte comme traduit dès qu’elle a une entrée.',
     },
   ]}
 />
@@ -261,6 +261,10 @@ export default defineConfig({
     fr: {
       tagline: 'Des composants React accessibles.',
       home: { actions: [{ label: 'Bien démarrer', href: '/getting-started/' }] },
+      seo: {
+        title: 'nothing ui — composants React accessibles',
+        description: 'Des composants React accessibles, au clavier et au lecteur d’écran, à thème par variables CSS.',
+      },
     },
   },
 });
@@ -268,3 +272,52 @@ export default defineConfig({
 
 Les liens de `nav` et `home.actions` qui désignent une page mènent à cette page dans la langue du lecteur. La façon
 d’écrire les traductions elles-mêmes est décrite dans [Écrire des pages](./writing-pages.mdx#traductions).
+
+## Résultats de recherche et aperçus de lien
+
+<PropsTable
+  label="Options seo"
+  rows={[
+    {
+      name: 'seo.title',
+      type: 'string',
+      default: "'<title> — <tagline>' quand il tient",
+      description:
+        "Le `<title>` de l’accueil, 60 caractères au plus : `'nothing ui — accessible React components'`. Si celui par défaut est trop long, le build garde le titre seul et vous avertit. Les autres langues mettent le leur dans `translations.<locale>.seo`.",
+    },
+    {
+      name: 'seo.description',
+      type: 'string',
+      default: 'le tagline',
+      description: 'La meta description de l’accueil, de 70 à 160 caractères.',
+    },
+    {
+      name: 'seo.images',
+      type: 'boolean',
+      default: 'true',
+      description: 'Dessine au build une image d’aperçu de 1200 × 630 pour chaque page.',
+    },
+    {
+      name: 'seo.favicon',
+      type: 'string',
+      default: 'la marque getnothing sur la couleur du projet',
+      description: 'Une icône SVG ; ses tailles PNG en sont tirées.',
+    },
+  ]}
+/>
+
+Chaque page reçoit, sans configuration :
+
+- un `<title>` de la forme `Page · Projet` (le titre de la page seul s’il dépasse 60 caractères) et une meta
+  description tirée du frontmatter, sinon du premier paragraphe de la page, coupée à 160 caractères ;
+- `<link rel="canonical">`, des liens `hreflang` vers ses traductions, les balises Open Graph et Twitter, et sa propre
+  image d’aperçu sous `og/`, dessinée comme une planche du manuel du projet dans sa couleur et dans la langue de la page
+  (une page affichée sans traduction reprend celle de l’original) ;
+- des données structurées dans la langue de la page : `WebSite` (avec une `SearchAction` : `/?q=` ouvre la recherche) et
+  `SoftwareSourceCode` sur l’accueil, `BreadcrumbList` et `TechArticle` avec la date du dernier commit sur les autres
+  pages ;
+- `noindex` sur la 404 et les pages cachées, `max-image-preview:large` ailleurs.
+
+Le build écrit aussi `favicon.svg`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
+`site.webmanifest`, `robots.txt` (un `robots.txt` statique le remplace) et, avec un changelog, son flux Atom
+`changelog.xml`. `sitemap.xml` donne la date du dernier commit de chaque page.

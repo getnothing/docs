@@ -130,6 +130,16 @@ describe('keyboard', () => {
     await page.waitForURL(/\/guides\/setup\//);
     await page.context().close();
   });
+
+  test("a ?q= address opens the search with that query (the home's SearchAction)", async () => {
+    const { page, errors } = await open(`/?q=${encodeURIComponent(QUERY)}`);
+    const input = page.getByRole('dialog', { name: 'Search' }).getByRole('combobox');
+    await input.waitFor();
+    expect(await input.inputValue()).toBe(QUERY);
+    await page.getByRole('option').first().waitFor();
+    expect(errors).toEqual([]);
+    await page.context().close();
+  });
 });
 
 describe('small screens', () => {

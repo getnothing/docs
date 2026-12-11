@@ -1,5 +1,5 @@
 ---
-description: Every field of docs.config.ts, with its default.
+description: Every field of docs.config.ts with its default, from the site and its home to navigation, output, search results and link previews.
 order: 2
 ---
 
@@ -205,7 +205,8 @@ folder name), then the changelog. Pages are sorted by their `order` frontmatter,
       name: 'siteUrl',
       type: 'string',
       default: "the project's site, e.g. 'https://ui.getnothing.dev'",
-      description: 'Origin of the absolute URLs in `sitemap.xml` and `llms.txt`.',
+      description:
+        'Origin of every absolute URL: canonical links, link previews, structured data, `sitemap.xml`, `robots.txt`, the feed and `llms.txt`.',
     },
   ]}
 />
@@ -233,10 +234,10 @@ at the root of their own domain (`ui.getnothing.dev`, `getnothing.dev` for the o
     },
     {
       name: 'translations',
-      type: 'Record<locale, { title; tagline; nav; home }>',
+      type: 'Record<locale, { title; tagline; nav; home; seo }>',
       default: '{}',
       description:
-        "The config's own text in another language. A locale's home counts as translated once it has an entry.",
+        "The config's own text in another language, `seo.title` and `seo.description` of its home included. A locale's home counts as translated once it has an entry.",
     },
   ]}
 />
@@ -249,6 +250,10 @@ export default defineConfig({
     fr: {
       tagline: 'Des composants React accessibles.',
       home: { actions: [{ label: 'Bien démarrer', href: '/getting-started/' }] },
+      seo: {
+        title: 'nothing ui — composants React accessibles',
+        description: 'Des composants React accessibles, au clavier et au lecteur d’écran, à thème par variables CSS.',
+      },
     },
   },
 });
@@ -256,3 +261,52 @@ export default defineConfig({
 
 Links in `nav` and `home.actions` that name a page lead to that page in the reader's language. How to write the
 translations themselves is in [Writing pages](./writing-pages.mdx#translations).
+
+## Search results and link previews
+
+<PropsTable
+  label="seo options"
+  rows={[
+    {
+      name: 'seo.title',
+      type: 'string',
+      default: "'<title> — <tagline>' when it fits",
+      description:
+        "The home's `<title>`, 60 characters at most: `'nothing ui — accessible React components'`. When the default is too long the build uses the title alone and warns. Other languages set theirs in `translations.<locale>.seo`.",
+    },
+    {
+      name: 'seo.description',
+      type: 'string',
+      default: 'the tagline',
+      description: "The home's meta description, 70 to 160 characters.",
+    },
+    {
+      name: 'seo.images',
+      type: 'boolean',
+      default: 'true',
+      description: 'Render a 1200 × 630 link preview image for every page at build time.',
+    },
+    {
+      name: 'seo.favicon',
+      type: 'string',
+      default: "the getnothing mark on the project's colour",
+      description: 'An SVG icon; its PNG sizes are rendered from it.',
+    },
+  ]}
+/>
+
+Every page gets, with no configuration:
+
+- a `<title>` of `Page · Project` (the page title alone when that passes 60 characters) and a meta description from
+  the frontmatter, else the page's first paragraph, cut at 160 characters;
+- `<link rel="canonical">`, `hreflang` links to its translations, Open Graph and Twitter card tags, and its own
+  preview image under `og/`, drawn as a sheet of the project's manual in its accent colour and in the page's language
+  (a page shown untranslated uses its original's);
+- structured data in the page's language: `WebSite` (with a `SearchAction`: `/?q=` opens the search) and
+  `SoftwareSourceCode` on the home, `BreadcrumbList` and `TechArticle` with the date of the last commit on the other
+  pages;
+- `noindex` on the 404 and hidden pages, `max-image-preview:large` elsewhere.
+
+The build also writes `favicon.svg`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`,
+`site.webmanifest`, `robots.txt` (a static `robots.txt` replaces it) and, with a changelog, its Atom feed at
+`changelog.xml`. `sitemap.xml` gives each page's last commit date.

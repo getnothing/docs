@@ -60,3 +60,32 @@ archivo responsable.
 
 Las traducciones que faltan o están desactualizadas nunca lo hacen fallar: el workflow de CI compartido las lista como
 aviso, con [`nothing-docs i18n`](./writing-pages.mdx#lo-que-queda-por-traducir).
+
+Avisa, sin fallar, de lo que le cuesta a una página en los resultados de búsqueda: un título de más de 60 caracteres,
+una descripción que falta, de menos de 70 o de más de 160 caracteres o compartida por varias páginas, una página sin
+exactamente un `h1`, un nivel de encabezado saltado, una imagen sin `alt` y un enlace llamado «here».
+
+## Lighthouse
+
+`scripts/lighthouse.ts` audita un sitio generado como un teléfono con una conexión 4G lenta, servido con gzip como lo
+sirve GitHub Pages. Se ejecuta en las pruebas de navegador de este repositorio y, sobre las tres primeras páginas del
+sitemap, antes de publicar cada sitio. Cada número que comprueba está en su `THRESHOLDS`, y solo ahí:
+
+- **Las puntuaciones** (la mediana de las pasadas): SEO, Accesibilidad y Prácticas recomendadas, y un mínimo para el
+  Rendimiento. Hacen fallar la pasada.
+- **Presupuestos** que no dependen de la máquina (en la pasada mediana): el desplazamiento del diseño, y los bytes y
+  bytes de JavaScript que transfiere una página, por sitio (`--project`): la página más pesada de cada sitio cuando se
+  fijaron, más un 10 %. Hacen fallar la pasada.
+- **El objetivo de Rendimiento**, con el Largest Contentful Paint y el Total Blocking Time, se informa (en el resumen
+  del job en GitHub Actions) y nunca hace fallar. Lighthouse simula un teléfono lento multiplicando el tiempo de CPU
+  del host, así que estas medidas siguen la carga de un runner compartido: un 95 obligatorio fallaba al azar en CI.
+
+Los audits que se listan bajo una página que falla vienen de la pasada cuya puntuación de Rendimiento es la mediana.
+
+```sh
+node scripts/lighthouse.ts --dir dist/site --pages /,/getting-started/ --runs 3 --project docs
+node scripts/lighthouse.ts --thresholds   # muestra THRESHOLDS en JSON
+```
+
+Cuando una página crece con motivo, sube el presupuesto de su sitio en `THRESHOLDS` en la misma pull request, con la
+nueva medida.

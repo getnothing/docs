@@ -132,7 +132,7 @@ async function generatedPage(config: ResolvedConfig, page: GeneratedPage, locale
     file: page.module,
     title: page.title,
     description: page.description ?? null,
-    frontmatter: {},
+    frontmatter: page.seo ? { seo: page.seo } : {},
     sidebar:
       page.sidebar === false
         ? null
@@ -192,6 +192,7 @@ export async function collectPages(config: ResolvedConfig): Promise<PageEntry[]>
     const changelog: PageEntry = {
       ...special('home', '/changelog/', messages.changelog, defaultLocale),
       kind: 'changelog',
+      description: `Every release of ${config.title}: what changed in each version, newest first.`,
       file: config.changelog,
       sidebar: { group: null, order: UNORDERED, label: messages.changelog },
       editUrl: editUrl(config, relative(config.root, config.changelog)),

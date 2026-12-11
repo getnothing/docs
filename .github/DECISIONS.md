@@ -126,6 +126,64 @@ warning annotations and a step summary, and the shared CI workflow runs it with 
 the CI checks out the whole repository (`fetch-depth: 0`), and a shallow clone reports untranslated pages only. A typo
 fixed in the English marks its translations stale until a translator checks them and updates the translation.
 
+## ADR-007: Link preview images with Satori and resvg, at build time
+
+**Status:** accepted, 2026-12-11.
+
+**Context.** Every page needs its own Open Graph image (1200 × 630 PNG) so a link shared on GitHub, Slack, X or
+LinkedIn shows the page, not a blank card. The image must look like the site (the field manual sheet, the project's
+colour, Recursive), be drawn on any machine that builds a site, including the Pages workflow on Ubuntu without a
+browser, and cost readers nothing.
+
+**Options.**
+
+- **A screenshot with Playwright.** Pixel-perfect, but every Pages build would install Chromium (about 150 MB) to
+  draw a few dozen images, and the build would depend on a browser starting.
+- **sharp (libvips and librsvg).** Fast, but text goes through the system's fonts (fontconfig): Recursive would have
+  to be installed on each runner, and line wrapping would still be ours to write.
+- **A hand-written SVG rasterised by resvg.** One dependency, but titles of any length need text measuring and
+  wrapping, which is what a layout engine is for.
+- **Satori and resvg (chosen).** Satori lays out a tree of flexbox elements with real font metrics (Yoga and
+  opentype.js) and writes an SVG with the text as paths; `@resvg/resvg-js` turns it into a PNG with a prebuilt
+  binary for each platform, no system library and no fonts to install.
+
+**Consequences.**
+
+- Two dependencies of the generator, used only by `nothing-docs build`: nothing reaches the browser bundle. Both
+  are MPL-2.0 (file-level copyleft, used unmodified). The install grows by about 30 MB (Satori with HarfBuzz, and one
+  resvg binary of 3 to 4 MB for the platform).
+- The images use three static cuts of Recursive (`src/fonts`, OFL-1.1, about 38 KB each), cut from the variable font
+  the site already ships, because Satori reads TTF, OTF and WOFF but neither WOFF2 nor variation axes.
+- An image takes about 0.2 s (measured: 164 ms each over ten pages); `seo.images: false` turns them off.
+- `hast-util-to-html` (unified, like the other `hast-util-*`) serialises the release notes of the changelog feed.
+- Dev only: `lighthouse` and `chrome-launcher` run the Lighthouse gate in the browser tests, with the Chrome for
+  Testing that Playwright already installs.
+
+## ADR-008: The Lighthouse gate fails on what does not depend on the runner's CPU
+
+**Status:** accepted, 2026-12-11.
+
+**Context.** Every site is audited with Lighthouse (mobile) before it is published. Lighthouse simulates a slow phone
+by multiplying the host's CPU time, so Performance, FCP, LCP and TBT follow the machine's load: a page scored 100
+locally and 94 on a shared GitHub runner, and the median of three runs did not help, the three runs sharing the same
+slow runner. A hard Performance 95 would fail pull requests and deploys at random.
+
+**Options.**
+
+- **Performance ≥ 95 as a hard gate.** The target, but flaky by design on shared runners.
+- **Performance reported, never gating.** Stable, but a real regression would ship unnoticed.
+- **A Performance floor well under the target, plus budgets on what the CPU does not change (chosen).** SEO 100,
+  Accessibility 100 and Best Practices 95 stay hard (they are deterministic); Performance fails under 90 only, which
+  a slow runner does not reach but a real regression does; CLS ≤ 0.1 and the bytes and JavaScript bytes a page
+  transfers (each site's heaviest audited page when set, plus 10 %) catch the regressions that make pages slow. The
+  95 target, LCP and TBT are reported in the job summary.
+
+**Consequences.** The numbers live in `THRESHOLDS` in `scripts/lighthouse.ts` only: the Pages workflow of
+getnothing/config runs the script and repeats none of them, and `--thresholds` prints them. A page that grows for a
+good reason raises its site's byte budget in the same pull request, with the new measure. The failing audits shown are
+those of the run whose Performance score is the median. The static server the gate uses gzips text as GitHub Pages
+does, so the bytes are what a reader downloads.
+
 ## Dependencies
 
 | Package                                                                                              | Why                                                                 |
@@ -142,3 +200,5 @@ fixed in the English marks its translations stale until a translator checks them
 | `shiki`, `@shikijs/rehype`                                                                           | Syntax highlighting at build time, light and dark                   |
 | `minisearch`                                                                                         | The local search index, built at build time, loaded on first search |
 | `yaml`                                                                                               | Frontmatter parsing                                                 |
+| `satori`, `@resvg/resvg-js`                                                                          | The link preview image of every page, at build time (ADR-007)       |
+| `hast-util-to-html`                                                                                  | The release notes in the changelog's Atom feed                      |

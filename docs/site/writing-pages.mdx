@@ -17,24 +17,35 @@ description: One CSS file of custom properties.
 order: 2
 sidebar_label: Themes
 hidden: false
+seo:
+  title: Theming nothing ui with CSS custom properties
+  description: Change every colour, radius and font of nothing ui from one CSS file of custom properties.
 ---
 ```
 
-| Field           | Effect                                                                         |
-| --------------- | ------------------------------------------------------------------------------ |
-| `title`         | The page title. Without it, the first `# heading` is used, then the file name. |
-| `description`   | Shown under the title, in search results, `llms.txt` and `<meta>`.             |
-| `order`         | Position in the sidebar; pages without one come last, by title.                |
-| `sidebar_label` | A shorter label for the sidebar.                                               |
-| `hidden`        | Left out of the sidebar, the sitemap, `llms.txt` and the search index.         |
+| Field           | Effect                                                                            |
+| --------------- | --------------------------------------------------------------------------------- |
+| `title`         | The page title. Without it, the first `# heading` is used, then the file name.    |
+| `description`   | Shown under the title, in search results, `llms.txt` and `<meta>`.                |
+| `order`         | Position in the sidebar; pages without one come last, by title.                   |
+| `sidebar_label` | A shorter label for the sidebar.                                                  |
+| `hidden`        | Left out of the sidebar, the sitemap, `llms.txt` and the search index; `noindex`. |
+| `seo`           | `title` and `description` for search results and link previews only.              |
 
-The page's leading `# heading` is the title: the layout shows it, so it is not rendered twice.
+The page's leading `# heading` is the title: the layout shows it, so it is not rendered twice. Keep it the page's
+only `#` heading, and do not skip levels below it: the build warns otherwise.
+
+Search engines show about 160 characters of a description: write one of 70 to 160 for every page, different on each.
+Without one the page's first paragraph is used, and the build warns about a missing, short or repeated description
+and about a title over 60 characters.
 
 ## Links and images
 
 Link to other pages by their file, as on GitHub: `[Theming](./theming.md)` becomes `/theming/` once built (behind the
-base path, if any), anchors included. A link to a repository file that is not a page, such as `../src/button.tsx`, opens it on GitHub. Images next
-to the page are bundled: `![Diagram](./diagram.png)`.
+base path, if any), anchors included. A link to a repository file that is not a page, such as `../src/button.tsx`,
+opens it on GitHub. Images next to the page are bundled: `![Diagram](./diagram.png)`, with their width and height read
+from the file so the page does not jump when they load. Every image loads lazily. Give each one alt text that says
+what it shows; the build warns about an image without `alt` and a link named "here" or "read more".
 
 ## Code
 

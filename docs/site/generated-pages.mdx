@@ -1,5 +1,5 @@
 ---
-description: Pages produced by code, such as an API reference per component.
+description: Pages produced by code instead of Markdown, such as an API reference per component, with their place in the sidebar.
 order: 4
 ---
 
@@ -64,6 +64,11 @@ export default defineConfig({
       type: "'en' | 'fr' | 'es'",
       default: 'defaultLocale',
       description: "The page's language. Another locale's page translates the default one on the same `route`.",
+    },
+    {
+      name: 'seo',
+      type: '{ title?, description? }',
+      description: '`<title>` and meta description for search results and link previews, as in frontmatter.',
     },
   ]}
 />

@@ -46,7 +46,7 @@ function getnothingPackages(): Plugin {
 export function createViteConfig(
   config: ResolvedConfig,
   mode: 'dev' | 'client' | 'ssr',
-  options: { serverDir?: string } = {},
+  options: { serverDir?: string; clientDir?: string } = {},
 ): InlineConfig {
   const routesByFile = new Map<string, string>();
   const plugins: PluginOption[] = [
@@ -77,7 +77,7 @@ export function createViteConfig(
     return {
       ...base,
       build: {
-        outDir: join(workDir(config), 'client'),
+        outDir: options.clientDir ?? join(workDir(config), 'client'),
         emptyOutDir: true,
         manifest: true,
         rollupOptions: { input: packageFile('app/entry-client'), onwarn },

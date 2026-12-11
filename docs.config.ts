@@ -80,6 +80,11 @@ export default {
   project: 'docs',
   title: 'nothing docs',
   tagline: 'Documentation sites for every getnothing project, built from Markdown and prerendered.',
+  seo: {
+    title: 'nothing docs — documentation sites from Markdown',
+    description:
+      'Documentation sites for every getnothing project: Markdown and MDX prerendered with nothing ui, with search, link previews and llms.txt.',
+  },
   repo: 'getnothing/docs',
   version: { from: 'package.json' },
   contentDir: 'docs/site',
@@ -97,6 +102,11 @@ export default {
     fr: {
       tagline:
         'Les sites de documentation de chaque projet getnothing, générés depuis du Markdown et prérendus en HTML statique.',
+      seo: {
+        title: 'nothing docs — sites de documentation en Markdown',
+        description:
+          'Les sites de documentation de chaque projet getnothing : Markdown et MDX prérendus avec nothing ui, avec recherche, aperçus de lien et llms.txt.',
+      },
       nav: translate(nav, [{ label: 'Documentation' }, { label: 'Versions' }]),
       home: {
         actions: translate(actions, [{ label: 'Bien démarrer' }, { label: 'Configuration' }]),
@@ -155,6 +165,11 @@ export default {
     es: {
       tagline:
         'Los sitios de documentación de cada proyecto getnothing, generados a partir de Markdown y prerenderizados como HTML estático.',
+      seo: {
+        title: 'nothing docs — sitios de documentación en Markdown',
+        description:
+          'Los sitios de documentación de cada proyecto getnothing: Markdown y MDX prerenderizados con nothing ui, con búsqueda, vistas previas de enlaces y llms.txt.',
+      },
       nav: translate(nav, [{ label: 'Documentación' }, { label: 'Versiones' }]),
       home: {
         actions: translate(actions, [{ label: 'Empezar' }, { label: 'Configuración' }]),

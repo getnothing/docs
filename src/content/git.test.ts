@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { lastUpdated } from './git.ts';
+import { lastUpdated, lineDates } from './git.ts';
 
 function repo(): string {
   const dir = mkdtempSync(join(tmpdir(), 'nothing-docs-git-'));
@@ -50,5 +50,30 @@ describe('lastUpdated', () => {
     const dir = mkdtempSync(join(tmpdir(), 'nothing-docs-nogit-'));
     writeFileSync(join(dir, 'a.md'), 'x');
     await expect(lastUpdated(join(dir, 'a.md'))).resolves.toBeNull();
+  });
+});
+
+describe('lineDates', () => {
+  test('dates each line by the commit that wrote it', async () => {
+    const dir = repo();
+    const commit = (date: string) =>
+      execFileSync(
+        'git',
+        ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qam', 'more', '--date', date],
+        { cwd: dir, stdio: 'ignore', env: { ...process.env, GIT_COMMITTER_DATE: date } },
+      );
+    writeFileSync(join(dir, 'tracked.md'), '# Changelog\n\n## 1.0.0\n');
+    commit('2026-03-04T05:06:07+01:00');
+    writeFileSync(join(dir, 'tracked.md'), '# Changelog\n\n## 1.1.0\n\n## 1.0.0\n');
+    commit('2026-05-06T07:08:09-02:30');
+    const dates = await lineDates(join(dir, 'tracked.md'));
+    expect(dates.get(3)).toBe('2026-05-06T07:08:09-02:30');
+    expect(dates.get(5)).toBe('2026-03-04T05:06:07+01:00');
+  });
+
+  test('is empty outside a repository', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nothing-docs-nogit-'));
+    writeFileSync(join(dir, 'a.md'), 'x');
+    expect((await lineDates(join(dir, 'a.md'))).size).toBe(0);
   });
 });

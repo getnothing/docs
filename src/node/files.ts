@@ -30,22 +30,25 @@ export function isIndexed(page: PageEntry): boolean {
 
 export interface SitemapEntry {
   route: string;
+  /** ISO date of the page's last commit: its `<lastmod>`. */
+  updated?: string | null;
   /** The page in every language it is translated into, and `x-default`. */
   alternates?: Array<{ hreflang: string; href: string }>;
 }
 
-/** The sitemap; entries with alternates carry them as `xhtml:link` (Google's multilingual sitemaps). */
+/** The sitemap, with each page's last commit date; entries with alternates carry them as `xhtml:link` (Google's multilingual sitemaps). */
 export function sitemap(siteUrl: string, base: string, entries: Array<string | SitemapEntry>): string {
   const origin = siteUrl.replace(/\/+$/, '');
   const urls = entries.map((entry) => {
-    const { route, alternates = [] } = typeof entry === 'string' ? { route: entry } : entry;
+    const { route, updated, alternates = [] } = typeof entry === 'string' ? { route: entry } : entry;
     const loc = `<loc>${escapeXml(origin + withBase(base, route))}</loc>`;
-    if (alternates.length === 0) return `  <url>${loc}</url>`;
+    const lastmod = updated ? `<lastmod>${escapeXml(updated)}</lastmod>` : '';
+    if (alternates.length === 0) return `  <url>${loc}${lastmod}</url>`;
     const links = alternates.map(
       (link) =>
         `    <xhtml:link rel="alternate" hreflang="${escapeXml(link.hreflang)}" href="${escapeXml(link.href)}"/>`,
     );
-    return `  <url>\n    ${loc}\n${links.join('\n')}\n  </url>`;
+    return `  <url>\n    ${loc}${lastmod}\n${links.join('\n')}\n  </url>`;
   });
   const multilingual = urls.some((url) => url.includes('xhtml:link'));
   const namespaces = `xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${multilingual ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ''}`;
@@ -55,11 +58,12 @@ export function sitemap(siteUrl: string, base: string, entries: Array<string | S
 /** The sitemap's entries: every indexed page of every locale, with its translations as alternates. */
 export function sitemapEntries(config: ResolvedConfig, pages: PageEntry[]): SitemapEntry[] {
   return pages.filter(isIndexed).map((page) => {
-    if (config.locales.length < 2) return { route: page.route };
+    if (config.locales.length < 2) return { route: page.route, updated: page.updated };
     const versions = translatedVersions({ config, pages }, page.key);
     const original = versions.find((version) => version.locale === config.defaultLocale);
     return {
       route: page.route,
+      updated: page.updated,
       alternates: [
         ...versions.map((version) => ({ hreflang: version.locale, href: absoluteUrl(config, version.route) })),
         ...(original ? [{ hreflang: 'x-default', href: absoluteUrl(config, original.route) }] : []),
@@ -108,4 +112,45 @@ export function llmsTxt(config: ResolvedConfig, pages: PageEntry[], locale: Loca
 /** Output path of a locale's search index: `search-index.json`, `fr/search-index.json`. */
 export function searchIndexFile(config: Pick<ResolvedConfig, 'locales' | 'defaultLocale'>, locale: Locale): string {
   return `${localePrefix(config, locale)}search-index.json`;
+}
+
+/** `robots.txt`: every crawler may read every page; the sitemap says which ones exist. */
+export function robotsTxt(sitemapUrl: string): string {
+  return `User-agent: *\nAllow: /\n\nSitemap: ${sitemapUrl}\n`;
+}
+
+/** The icons the build writes for every site, by output path: the favicon in SVG and its PNG sizes. */
+export const ICON_FILES = {
+  svg: 'favicon.svg',
+  png32: 'favicon-32x32.png',
+  apple: 'apple-touch-icon.png',
+  png192: 'icon-192.png',
+  png512: 'icon-512.png',
+} as const;
+
+/** `site.webmanifest`: the name, colours and icons a browser uses when the site is installed or pinned. */
+export function webManifest(
+  config: Pick<ResolvedConfig, 'title' | 'tagline' | 'base' | 'accent'>,
+  background: string,
+): string {
+  const icon = (path: string, size: number) => ({
+    src: withBase(config.base, path),
+    sizes: `${size}x${size}`,
+    type: 'image/png',
+  });
+  return `${JSON.stringify(
+    {
+      name: config.title,
+      short_name: config.title,
+      description: config.tagline,
+      start_url: config.base,
+      scope: config.base,
+      display: 'browser',
+      background_color: background,
+      theme_color: config.accent,
+      icons: [icon(ICON_FILES.png192, 192), icon(ICON_FILES.png512, 512)],
+    },
+    null,
+    2,
+  )}\n`;
 }

@@ -88,8 +88,18 @@ export interface Messages {
     table: string;
     columns: { prop: string; type: string; default: string; description: string };
   };
-  /** Labels of the generated Open Graph images. */
-  og: { documentation: string; changelog: string };
+  /** Labels of the generated Open Graph images, their alt text and the changelog feed's title. */
+  og: {
+    documentation: string;
+    changelog: string;
+    /** The home's sheet. */
+    manual: string;
+    /** The title block cell holding the page's address. */
+    sheet: string;
+    /** Alt text of a page's image: `page` is its title, `project` the site's. */
+    pageAlt: (page: string, project: string) => string;
+    feed: (project: string) => string;
+  };
 }
 
 const en: Messages = {
@@ -174,7 +184,14 @@ const en: Messages = {
     table: 'Table',
     columns: { prop: 'Prop', type: 'Type', default: 'Default', description: 'Description' },
   },
-  og: { documentation: 'Documentation', changelog: 'Changelog' },
+  og: {
+    documentation: 'Documentation',
+    changelog: 'Changelog',
+    manual: 'Manual',
+    sheet: 'Sheet',
+    pageAlt: (page, project) => `${page}, in the ${project} documentation`,
+    feed: (project) => `${project} changelog`,
+  },
 };
 
 // French typography: a no-break space (U+00A0) before a colon and inside « guillemets ».
@@ -260,7 +277,14 @@ const fr: Messages = {
     table: 'Tableau',
     columns: { prop: 'Prop', type: 'Type', default: 'Par défaut', description: 'Description' },
   },
-  og: { documentation: 'Documentation', changelog: 'Journal des modifications' },
+  og: {
+    documentation: 'Documentation',
+    changelog: 'Journal des modifications',
+    manual: 'Manuel',
+    sheet: 'Planche',
+    pageAlt: (page, project) => `${page}, dans la documentation de ${project}`,
+    feed: (project) => `Journal des modifications de ${project}`,
+  },
 };
 
 const es: Messages = {
@@ -345,7 +369,14 @@ const es: Messages = {
     table: 'Tabla',
     columns: { prop: 'Prop', type: 'Tipo', default: 'Por defecto', description: 'Descripción' },
   },
-  og: { documentation: 'Documentación', changelog: 'Registro de cambios' },
+  og: {
+    documentation: 'Documentación',
+    changelog: 'Registro de cambios',
+    manual: 'Manual',
+    sheet: 'Lámina',
+    pageAlt: (page, project) => `${page}, en la documentación de ${project}`,
+    feed: (project) => `Registro de cambios de ${project}`,
+  },
 };
 
 /** Every dictionary, by locale. */

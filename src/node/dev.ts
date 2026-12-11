@@ -9,9 +9,11 @@ import { CONFIG_FILE, loadConfig } from '../config/load.ts';
 import { resolveConfig } from '../config/resolve.ts';
 import type { Locale, ResolvedConfig } from '../config/types.ts';
 import { documentsFromHtml, serializeIndex } from '../search/documents.ts';
-import { searchIndexFile } from './files.ts';
-import { shell } from './html.ts';
+import { ICON_FILES, searchIndexFile } from './files.ts';
+import { basicHead, shell } from './html.ts';
+import { siteIcons } from './icons.ts';
 import { packageFile } from './paths.ts';
+import { themeBackground } from './theme-colors.ts';
 import { createViteConfig } from './vite-config.ts';
 
 interface EntryServer {
@@ -27,6 +29,10 @@ export interface DevServer {
   url: string;
   close(): Promise<void>;
 }
+
+const ICON_TYPES: Record<string, string> = { svg: 'image/svg+xml', png: 'image/png' };
+const ICON_PATHS = new Set<string>([...Object.values(ICON_FILES), 'site.webmanifest']);
+const iconType = (path: string) => ICON_TYPES[path.split('.').at(-1) ?? ''] ?? 'application/manifest+json';
 
 /** Serves a site with Vite: every page rendered on request, content and config edits reload the browser. */
 export async function dev(options: { root: string; port?: number }): Promise<DevServer> {
@@ -45,15 +51,16 @@ export async function dev(options: { root: string; port?: number }): Promise<Dev
     const route = `/${decodeURIComponent(url.pathname).slice(config.base.length)}`;
     const result = await (await entry()).render(route);
     const html = shell({
-      locale: result.locale,
-      title: result.title,
-      description: result.description,
+      lang: result.locale.lang,
+      head: basicHead(result.title, result.description),
       base: config.base,
       theme: config.theme,
       accent: config.accent,
       accentForeground: config.accentForeground,
+      background: await themeBackground(config.theme),
       css: [],
       preload: [],
+      fonts: [],
       entry: `${config.base}@fs${packageFile('app/entry-client')}`,
       route: result.route,
       body: result.html,
@@ -86,6 +93,15 @@ export async function dev(options: { root: string; port?: number }): Promise<Dev
     }
     const index = config.locales.find((locale) => url.pathname === config.base + searchIndexFile(config, locale));
     if (index !== undefined) return searchIndex(index, response);
+    const file = url.pathname.slice(config.base.length);
+    const icon = ICON_PATHS.has(file)
+      ? (await siteIcons(config, (await themeBackground(config.theme)).light)).get(file)
+      : undefined;
+    if (icon !== undefined) {
+      response.setHeader('Content-Type', iconType(url.pathname));
+      response.end(icon);
+      return;
+    }
     if (!url.pathname.endsWith('/') && !extname(url.pathname)) {
       response.statusCode = 301;
       response.setHeader('Location', `${url.pathname}/${url.search}`);

@@ -1,5 +1,5 @@
 ---
-description: Publish the site to GitHub Pages with the shared workflow.
+description: Publish the site to GitHub Pages with the shared workflow, under the right base path, and the checks every build runs.
 order: 5
 ---
 
@@ -58,3 +58,32 @@ frontmatter field, a route served by two pages, or an unknown feature icon. Each
 
 Missing and stale translations never fail it: the shared CI workflow lists them as a warning, with
 [`nothing-docs i18n`](./writing-pages.mdx#what-is-left-to-translate).
+
+It warns, without failing, about what costs a page in search results: a title over 60 characters, a description
+missing, under 70 or over 160 characters or shared by several pages, a page without exactly one `h1`, a skipped
+heading level, an image without `alt` and a link named "here".
+
+## Lighthouse
+
+`scripts/lighthouse.ts` audits a built site as a phone on a slow 4G link, served gzipped as GitHub Pages serves it.
+It runs in this repository's browser tests and, on the first three pages of the sitemap, before every site is
+published. Every number it checks is in its `THRESHOLDS`, and only there:
+
+- **Scores** (the median of the runs): SEO, Accessibility and Best Practices, and a floor for Performance. They fail
+  the run.
+- **Budgets** that do not depend on the machine (in the median run): layout shift, and the bytes and JavaScript bytes
+  a page transfers, per site (`--project`): each site's heaviest page when they were set, plus 10 %. They fail the
+  run.
+- **The Performance target**, with Largest Contentful Paint and Total Blocking Time, is reported (in the job summary
+  under GitHub Actions) and never fails. Lighthouse simulates a slow phone by scaling the host's CPU time, so these
+  follow a shared runner's load: a hard 95 failed at random on CI.
+
+The audits listed under a failing page come from the run whose Performance score is the median.
+
+```sh
+node scripts/lighthouse.ts --dir dist/site --pages /,/getting-started/ --runs 3 --project docs
+node scripts/lighthouse.ts --thresholds   # prints THRESHOLDS as JSON
+```
+
+When a page legitimately grows, raise its site's budget in `THRESHOLDS` in the same pull request, with the new
+measure.

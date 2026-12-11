@@ -17,25 +17,36 @@ description: One CSS file of custom properties.
 order: 2
 sidebar_label: Themes
 hidden: false
+seo:
+  title: Theming nothing ui with CSS custom properties
+  description: Change every colour, radius and font of nothing ui from one CSS file of custom properties.
 ---
 ```
 
-| Campo           | Efecto                                                                                        |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| `title`         | El título de la página. Sin él, se usa el primer `# heading` y, si no, el nombre del archivo. |
-| `description`   | Se muestra bajo el título, en los resultados de búsqueda, en `llms.txt` y en `<meta>`.        |
-| `order`         | La posición en la barra lateral; las páginas sin él van al final, por título.                 |
-| `sidebar_label` | Una etiqueta más corta para la barra lateral.                                                 |
-| `hidden`        | Queda fuera de la barra lateral, del sitemap, de `llms.txt` y del índice de búsqueda.         |
+| Campo           | Efecto                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| `title`         | El título de la página. Sin él, se usa el primer `# heading` y, si no, el nombre del archivo.    |
+| `description`   | Se muestra bajo el título, en los resultados de búsqueda, en `llms.txt` y en `<meta>`.           |
+| `order`         | La posición en la barra lateral; las páginas sin él van al final, por título.                    |
+| `sidebar_label` | Una etiqueta más corta para la barra lateral.                                                    |
+| `hidden`        | Queda fuera de la barra lateral, del sitemap, de `llms.txt` y del índice de búsqueda; `noindex`. |
+| `seo`           | `title` y `description` solo para los resultados de búsqueda y las vistas previas de enlaces.    |
 
-El `# heading` inicial de la página es el título: la maquetación lo muestra, así que no se renderiza dos veces.
+El `# heading` inicial de la página es el título: la maquetación lo muestra, así que no se renderiza dos veces. Que sea
+el único `#` de la página, y no te saltes niveles por debajo: si no, el build te avisa.
+
+Los buscadores muestran unos 160 caracteres de una descripción: escribe una de 70 a 160 para cada página, distinta en
+cada una. Sin ella se usa el primer párrafo de la página, y el build avisa de una descripción que falta, es corta o se
+repite, y de un título de más de 60 caracteres.
 
 ## Enlaces e imágenes
 
 Enlaza a otras páginas por su archivo, como en GitHub: `[Theming](./theming.md)` se convierte en `/theming/` al generar
 el sitio (detrás de la ruta base, si la hay), con las anclas incluidas. Un enlace a un archivo del repositorio que no es
 una página, como `../src/button.tsx`, lo abre en GitHub. Las imágenes que están junto a la página se incluyen en el
-bundle: `![Diagram](./diagram.png)`.
+bundle: `![Diagram](./diagram.png)`, con su ancho y su alto leídos del archivo para que la página no salte mientras
+cargan. Todas las imágenes se cargan en diferido. Da a cada una un texto alternativo que diga lo que muestra; el build
+avisa de una imagen sin `alt` y de un enlace llamado «here» o «read more».
 
 ## Código
 

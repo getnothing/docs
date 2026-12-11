@@ -11,6 +11,8 @@ export type {
   ProjectId,
   Locale,
   ResolvedConfig,
+  SeoConfig,
+  SeoOverrides,
   SidebarGroup,
   SiteTranslation,
   ThemeName,

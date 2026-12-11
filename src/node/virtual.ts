@@ -52,6 +52,7 @@ export function siteDataFor(
       locales: config.locales,
       defaultLocale: config.defaultLocale,
       translations: config.translations,
+      seo: { ...config.seo, favicon: config.seo.favicon === null ? null : fromRoot(config.seo.favicon) },
     },
     sidebar: sidebars[config.defaultLocale] ?? [],
     sidebars,

@@ -31,4 +31,6 @@ export const mdxComponents: Record<string, unknown> = {
     </TableScroll>
   ),
   TableScroll,
+  // Images below the title load when they near the viewport, and decode off the main thread.
+  img: (props: ComponentProps<'img'>) => <img loading="lazy" decoding="async" alt="" {...props} />,
 };
