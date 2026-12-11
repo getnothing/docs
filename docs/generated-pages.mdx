@@ -1,0 +1,87 @@
+---
+description: Pages produced by code, such as an API reference per component.
+order: 4
+---
+
+# Generated pages
+
+Some pages are data, not prose: one page per component, built from its metadata and its stories. `pages()` in the
+config returns them.
+
+```ts
+import { readdirSync } from 'node:fs';
+
+export default defineConfig({
+  // …
+  pages: ({ root }) =>
+    readdirSync(`${root}/src/components`).map((name) => ({
+      route: `/components/${name}/`,
+      title: name,
+      module: 'site/component-page.tsx',
+      imports: {
+        meta: `src/components/${name}/${name}.meta.ts`,
+        stories: `src/components/${name}/${name}.stories.tsx`,
+      },
+      props: { name },
+      sidebar: { group: 'Components' },
+    })),
+});
+```
+
+## GeneratedPage
+
+<PropsTable
+  rows={[
+    {
+      name: 'route',
+      type: 'string',
+      required: true,
+      description: 'The URL, with a trailing slash. Colliding with another page fails the build.',
+    },
+    { name: 'title', type: 'string', required: true, description: 'Page title.' },
+    { name: 'description', type: 'string', description: 'As in frontmatter.' },
+    {
+      name: 'module',
+      type: 'string',
+      required: true,
+      description: 'Path from the root; its default export renders the page.',
+    },
+    {
+      name: 'imports',
+      type: 'Record<string, string>',
+      description: 'Each path is imported as a namespace and passed as the prop of that name.',
+    },
+    { name: 'props', type: 'Record<string, unknown>', description: 'JSON props passed to the page.' },
+    {
+      name: 'sidebar',
+      type: '{ group?; order?; label? } | false',
+      description: 'Where the page sits in the sidebar, or `false` to leave it out.',
+    },
+    { name: 'toc', type: 'TocItem[]', description: 'The "On this page" entries: `{ id, text, depth: 2 | 3 }`.' },
+    { name: 'editPath', type: 'string', description: 'File an "Edit on GitHub" link should open.' },
+  ]}
+/>
+
+The page module is a React component. It renders inside the layout, under the title:
+
+```tsx
+import { PropsTable, StoryPreview } from '@getnothing/docs';
+
+export default function ComponentPage({ meta, stories }) {
+  return (
+    <>
+      <p>{meta.description}</p>
+      <h2 id="example">Example</h2>
+      <StoryPreview stories={stories} name="Default" />
+      <h2 id="props">Props</h2>
+      <PropsTable rows={meta.props} />
+    </>
+  );
+}
+```
+
+## StoryPreview
+
+`StoryPreview` renders one Storybook story (CSF 3) outside Storybook: meta and story `args` merged, the story's or the
+meta's `render`, or the meta's `component`, inside story then meta `decorators`. `play` functions never run, and
+`storybook/test` resolves to a stub, so `fn()` in `args` works.

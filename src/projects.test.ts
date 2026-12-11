@@ -1,0 +1,86 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import type { ProjectId } from './config/types.ts';
+import { findMonorepoRoot, readProjectVersions } from './project-versions.ts';
+import { PROJECTS, projectDescription } from './projects.ts';
+
+const IDS: ProjectId[] = [
+  'ui',
+  'icons',
+  'config',
+  'cli',
+  'mcp',
+  'storybook',
+  'docs',
+  'skills',
+  'readme',
+  'website',
+  'boilerplate',
+  'monorepo',
+];
+
+function monorepo(): string {
+  const root = mkdtempSync(join(tmpdir(), 'nothing-docs-mono-'));
+  writeFileSync(join(root, 'pnpm-workspace.yaml'), 'packages: []\n');
+  writeFileSync(join(root, '.gitmodules'), '');
+  return root;
+}
+
+function pkg(root: string, path: string, version: string) {
+  mkdirSync(join(root, path), { recursive: true });
+  writeFileSync(join(root, path, 'package.json'), JSON.stringify({ version }));
+}
+
+describe('PROJECTS', () => {
+  test('lists every project exactly once', () => {
+    expect(PROJECTS.map((project) => project.id).sort()).toEqual([...IDS].sort());
+  });
+
+  test('site URLs are absolute and end with a slash', () => {
+    for (const project of PROJECTS) {
+      if (project.site) expect(project.site).toMatch(/^https:\/\/.+\/$/);
+    }
+  });
+
+  test('every project links its repository', () => {
+    for (const project of PROJECTS) expect(project.repo).toBe(`https://github.com/getnothing/${project.id}`);
+  });
+
+  test('fills the icon count into descriptions', () => {
+    const icons = PROJECTS.find((project) => project.id === 'icons');
+    expect(icons && projectDescription(icons, 1512)).toMatch(/^1,512 icons/);
+  });
+});
+
+describe('readProjectVersions', () => {
+  test('reads each project version from the monorepo checkout', async () => {
+    const root = monorepo();
+    pkg(root, 'packages/ui', '0.11.0');
+    pkg(root, 'packages/config/typescript', '0.1.0');
+    await expect(readProjectVersions(root)).resolves.toEqual({ ui: '0.11.0', config: '0.1.0' });
+  });
+
+  test('skips unreleased 0.0.0 packages and missing projects', async () => {
+    const root = monorepo();
+    pkg(root, 'packages/docs', '0.0.0');
+    await expect(readProjectVersions(root)).resolves.toEqual({});
+  });
+
+  test('returns nothing without a monorepo', async () => {
+    await expect(readProjectVersions(null)).resolves.toEqual({});
+  });
+});
+
+describe('findMonorepoRoot', () => {
+  test('finds the nearest ancestor with a workspace and submodules', () => {
+    const root = monorepo();
+    mkdirSync(join(root, 'packages', 'ui', 'docs'), { recursive: true });
+    expect(findMonorepoRoot(join(root, 'packages', 'ui', 'docs'))).toBe(root);
+  });
+
+  test('returns null outside a monorepo', () => {
+    expect(findMonorepoRoot(mkdtempSync(join(tmpdir(), 'nothing-docs-none-')))).toBeNull();
+  });
+});

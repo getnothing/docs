@@ -1,0 +1,153 @@
+---
+description: Every field of docs.config.ts, with its default.
+order: 2
+---
+
+# Configuration
+
+`docs.config.ts` exports one object. `defineConfig` only adds types: a plain object works too. Paths are relative to
+the folder holding the config.
+
+## Site
+
+<PropsTable
+  rows={[
+    {
+      name: 'project',
+      type: 'ProjectId',
+      required: true,
+      description: 'The getnothing project the site documents: marks it in the project switcher.',
+    },
+    {
+      name: 'title',
+      type: 'string',
+      required: true,
+      description: 'Site title, in the header, the home hero and every `<title>`.',
+    },
+    {
+      name: 'tagline',
+      type: 'string',
+      required: true,
+      description: 'One sentence under the home title, also the home page description.',
+    },
+    {
+      name: 'repo',
+      type: '`${string}/${string}`',
+      required: true,
+      description: '`owner/name` on GitHub: the header link and the "Edit on GitHub" links.',
+    },
+    {
+      name: 'version',
+      type: 'string | { from: string }',
+      description: 'Shown next to the title. A literal, or a `package.json` to read it from.',
+    },
+    {
+      name: 'theme',
+      type: "'site' | 'neutral' | 'editorial' | 'neo-brutalist'",
+      default: "'site'",
+      description: 'The nothing ui theme of the whole site.',
+    },
+    { name: 'accent', type: 'string', description: 'A CSS colour that replaces `--nt-primary`.' },
+  ]}
+/>
+
+## Content
+
+<PropsTable
+  rows={[
+    {
+      name: 'contentDir',
+      type: 'string | false',
+      default: "'docs'",
+      description: 'Folder of Markdown and MDX pages. `false` for a site with only a home page.',
+    },
+    {
+      name: 'home',
+      type: 'HomeConfig | false',
+      default: '{}',
+      description: 'The home page from config (below). `false` when `/` comes from `<contentDir>/index.md`.',
+    },
+    { name: 'changelog', type: 'string', description: 'A Changesets `CHANGELOG.md`, rendered at `/changelog/`.' },
+    {
+      name: 'pages',
+      type: '(context) => GeneratedPage[]',
+      description: 'Pages made by code, described in Generated pages.',
+    },
+    {
+      name: 'static',
+      type: 'Array<{ from: string; to: string }>',
+      default: '[]',
+      description:
+        'Files or folders copied into the site as they are. A collision with a generated file fails the build.',
+    },
+  ]}
+/>
+
+### Home
+
+<PropsTable
+  rows={[
+    { name: 'install', type: 'string', description: 'A command shown under the tagline, with a copy button.' },
+    {
+      name: 'actions',
+      type: 'Array<{ label; href; variant? }>',
+      description: 'Buttons under the hero. `variant` is `primary` (default) or `secondary`.',
+    },
+    {
+      name: 'features',
+      type: 'Array<{ title; description; icon? }>',
+      description: 'A grid of features. `icon` is a nothing icons name; an unknown name fails the build.',
+    },
+    { name: 'demo', type: 'string', description: 'A module whose default export is rendered under the hero.' },
+    {
+      name: 'projectGrid',
+      type: 'boolean',
+      description: 'Lists every getnothing project, grouped. Used by the org landing.',
+    },
+  ]}
+/>
+
+## Navigation
+
+<PropsTable
+  rows={[
+    {
+      name: 'nav',
+      type: 'Array<{ label; href }>',
+      default: '[]',
+      description: 'Links in the header. `href` is relative to the site unless it is a full URL.',
+    },
+    {
+      name: 'sidebar',
+      type: "'auto' | SidebarGroup[]",
+      default: "'auto'",
+      description: 'Built from folders and frontmatter, or an explicit list of `{ label, items: routes }`.',
+    },
+  ]}
+/>
+
+With `'auto'`, top-level pages come first, then one group per folder, labelled by the folder's `index` page (or the
+folder name), then the changelog. Pages are sorted by their `order` frontmatter, then by title.
+
+## Output
+
+<PropsTable
+  rows={[
+    {
+      name: 'llms',
+      type: 'boolean',
+      default: 'true',
+      description: 'Write `llms.txt`: the title, the tagline and one link per page.',
+    },
+    { name: 'editBranch', type: 'string', default: "'main'", description: 'Branch of the "Edit on GitHub" links.' },
+    {
+      name: 'siteUrl',
+      type: 'string',
+      default: "'https://getnothing.github.io'",
+      description: 'Origin of the absolute URLs in `sitemap.xml` and `llms.txt`.',
+    },
+  ]}
+/>
+
+The base path comes from the `PAGES_BASE_PATH` environment variable (`/ui` gives `/ui/`), not from the config: the
+same config serves a project site, a preview and a local build.

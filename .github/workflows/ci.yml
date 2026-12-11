@@ -9,3 +9,5 @@ jobs:
     with:
       path: packages/docs
       filter: '@getnothing/docs'
+      tasks: build lint check-types test test:browser
+      playwright: true
