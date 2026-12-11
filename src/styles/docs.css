@@ -125,7 +125,7 @@
     width: 0.8em;
     height: 0.8em;
     flex: none;
-    border-radius: 0.2em;
+    border-radius: 2px;
     background: var(--nd-accent);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--nt-foreground) 22%, transparent);
     content: '';
@@ -376,7 +376,7 @@
     width: 0.375rem;
     height: 0.375rem;
     flex: none;
-    border-radius: 1px;
+    border-radius: 2px;
     background: var(--nd-accent);
     box-shadow: 0 0 0 1px color-mix(in oklab, var(--nt-foreground) 35%, transparent);
     content: '';
@@ -620,8 +620,9 @@
 
   .nd-article blockquote {
     padding-inline-start: var(--nt-space-4);
-    border-inline-start: 3px solid var(--nt-border-strong);
+    border-inline-start: var(--nt-border-width) solid var(--nd-rule-strong);
     color: var(--nt-text-muted);
+    font-style: italic;
   }
 
   .nd-article hr {
@@ -1219,7 +1220,7 @@
 
   .nd-title-block dt {
     color: var(--nt-text-subtle);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
   }
 
   .nd-title-block dd {
@@ -1540,7 +1541,7 @@
     .nd-device [data-nd-part]::after,
     .nd-marker {
       transition:
-        scale 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        scale 420ms cubic-bezier(0.16, 1, 0.3, 1),
         background-color var(--nt-duration-fast) var(--nt-ease-standard);
     }
 
