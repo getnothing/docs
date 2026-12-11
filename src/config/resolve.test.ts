@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { PROJECT_ACCENTS } from '../projects.ts';
 import { defineConfig } from './define-config.ts';
 import { loadConfig } from './load.ts';
 import { ConfigError, resolveConfig } from './resolve.ts';
@@ -53,7 +54,8 @@ describe('resolveConfig', () => {
     expect(config.base).toBe('/');
     expect(config.version).toBeNull();
     expect(config.changelog).toBeNull();
-    expect(config.accent).toBeNull();
+    expect(config.accent).toBe(PROJECT_ACCENTS.ui);
+    expect(config.css).toBeNull();
     expect(config.pages).toBeNull();
     expect(config.repoUrl).toBe('https://github.com/getnothing/ui');
   });
@@ -118,6 +120,20 @@ describe('resolveConfig', () => {
     expect(config.changelog).toBe(join(root, 'CHANGELOG.md'));
     expect(config.static).toEqual([{ from: join(root, 'public'), to: '.' }]);
     expect(config.accent).toBe('#0e5a85');
+    expect(config.accentForeground).toBe('#ffffff');
+  });
+
+  test("defaults the accent to the project's colour, with a readable ink", async () => {
+    const config = await resolveConfig(tempRoot(), { ...base, project: 'config' }, {});
+    expect(config.accent).toBe(PROJECT_ACCENTS.config);
+    expect(config.accentForeground).toBe('#0b0c0e');
+  });
+
+  test('resolves a project stylesheet against the root and refuses a missing one', async () => {
+    const root = tempRoot();
+    writeFileSync(join(root, 'site.css'), '.x {}\n');
+    expect((await resolveConfig(root, { ...base, css: 'site.css' }, {})).css).toBe(join(root, 'site.css'));
+    await expect(resolveConfig(root, { ...base, css: 'nope.css' }, {})).rejects.toThrow(/css not found/);
   });
 });
 

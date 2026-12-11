@@ -8,6 +8,12 @@
     --nd-measure: min(68ch, 100%);
     --nd-gutter: var(--nt-space-6);
     --nd-radius: var(--nt-radius-surface);
+    /* The project's faceplate colour and its ink; the build sets both on <html> from docs.config.ts. */
+    --nd-accent: var(--nt-primary);
+    --nd-accent-ink: var(--nt-primary-foreground);
+    --nd-rule: color-mix(in oklab, var(--nt-foreground) 14%, transparent);
+    --nd-rule-strong: color-mix(in oklab, var(--nt-foreground) 55%, transparent);
+    --nd-grid: color-mix(in oklab, var(--nt-foreground) 5%, transparent);
     scroll-padding-top: calc(var(--nd-header-height) + var(--nt-space-4));
   }
 
@@ -18,8 +24,15 @@
     box-sizing: border-box;
   }
 
+  ::selection {
+    background: color-mix(in oklab, var(--nd-accent) 45%, var(--nt-background));
+    color: var(--nt-text);
+  }
+
   body {
     margin: 0;
+    accent-color: var(--nd-accent);
+    scrollbar-color: var(--nd-rule-strong) transparent;
     background: var(--nt-background);
     color: var(--nt-text);
     font-family: var(--nt-font-family);
@@ -79,8 +92,10 @@
     position: sticky;
     z-index: var(--nt-z-sticky);
     top: 0;
-    border-bottom: var(--nt-border-width) solid var(--nt-border);
-    background: var(--nt-background);
+    border-top: 3px solid var(--nd-accent);
+    border-bottom: var(--nt-border-width) solid var(--nd-rule);
+    background: color-mix(in oklab, var(--nt-background) 92%, transparent);
+    backdrop-filter: blur(10px) saturate(1.4);
   }
 
   .nd-header-inner {
@@ -98,10 +113,22 @@
     color: var(--nt-text) !important;
     font-family: var(--nt-font-family-display);
     font-size: var(--nt-text-lg);
-    font-weight: 780;
+    font-weight: 850;
     letter-spacing: -0.04em;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  /* The project's colour as a badge before its name. */
+  .nd-brand::before,
+  .nd-footer-brand::before {
+    width: 0.8em;
+    height: 0.8em;
+    flex: none;
+    border-radius: 0.2em;
+    background: var(--nd-accent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--nt-foreground) 22%, transparent);
+    content: '';
   }
 
   .nd-switcher-trigger {
@@ -321,9 +348,20 @@
   }
 
   .nd-sidebar-link[aria-current='page'] {
-    background: var(--nt-primary-soft);
-    color: var(--nt-primary-text) !important;
-    font-weight: var(--nt-weight-medium);
+    gap: var(--nt-space-2);
+    background: color-mix(in oklab, var(--nd-accent) 14%, var(--nt-surface-raised));
+    color: var(--nt-text) !important;
+    font-weight: var(--nt-weight-semibold);
+  }
+
+  .nd-sidebar-link[aria-current='page']::before {
+    width: 0.375rem;
+    height: 0.375rem;
+    flex: none;
+    border-radius: 1px;
+    background: var(--nd-accent);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--nt-foreground) 35%, transparent);
+    content: '';
   }
 
   .nd-sidebar-group {
@@ -338,7 +376,7 @@
   }
 
   .nd-sidebar-group > .nd-sidebar-link[aria-current='page'] {
-    color: var(--nt-primary-text) !important;
+    color: var(--nt-text) !important;
   }
 
   .nd-sidebar-toggle {
@@ -434,11 +472,13 @@
   }
 
   .nd-toc-title {
-    margin: 0 0 var(--nt-space-2);
-    color: var(--nt-text);
-    font-size: var(--nt-text-xs);
-    font-weight: var(--nt-weight-semibold);
-    letter-spacing: 0.04em;
+    margin: 0 0 var(--nt-space-3);
+    color: var(--nt-text-subtle);
+    font-family: var(--nt-font-family-mono);
+    font-size: 0.75rem;
+    font-variation-settings: 'MONO' 1;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
@@ -451,7 +491,7 @@
   .nd-toc a {
     display: block;
     padding: var(--nt-space-1) 0 var(--nt-space-1) var(--nt-space-3);
-    border-inline-start: 2px solid var(--nt-border);
+    border-inline-start: 1px solid var(--nd-rule);
     color: var(--nt-text-muted);
     font-size: var(--nt-text-sm);
     line-height: var(--nt-leading-snug);
@@ -467,27 +507,53 @@
   }
 
   .nd-toc a[aria-current='location'] {
-    border-color: var(--nt-primary);
-    color: var(--nt-primary-text);
-    font-weight: var(--nt-weight-medium);
+    border-color: var(--nt-foreground);
+    color: var(--nt-text);
+    font-weight: var(--nt-weight-semibold);
   }
 
   /* ------------------------------------------------------------------------------------------------- Article typography */
 
+  .nd-crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--nt-space-2);
+    margin: 0 0 var(--nt-space-4);
+    padding: 0;
+    color: var(--nt-text-subtle);
+    list-style: none;
+  }
+
+  .nd-crumbs li + li::before {
+    margin-inline-end: var(--nt-space-2);
+    content: '/';
+    content: '/' / '';
+  }
+
+  .nd-crumbs a {
+    color: inherit !important;
+    text-decoration: none;
+  }
+
+  .nd-crumbs a:hover {
+    color: var(--nt-text) !important;
+  }
+
   .nd-article > h1 {
     margin: 0 0 var(--nt-space-3);
     font-family: var(--nt-font-family-display);
-    font-size: clamp(var(--nt-text-3xl), 4vw, var(--nt-text-4xl));
-    font-weight: var(--nt-font-weight-heading);
-    letter-spacing: var(--nt-heading-letter-spacing);
+    font-size: clamp(2.25rem, 4.4vw, 3.25rem);
+    font-weight: 880;
+    letter-spacing: -0.035em;
     line-height: var(--nt-leading-tight);
     text-wrap: balance;
   }
 
   .nd-lead {
-    margin: 0 0 var(--nt-space-6);
+    margin: 0 0 var(--nt-space-8);
     color: var(--nt-text-muted);
-    font-size: var(--nt-text-lg);
+    font-size: var(--nt-text-xl);
+    line-height: var(--nt-leading-snug);
     text-wrap: pretty;
   }
 
@@ -500,10 +566,12 @@
   }
 
   .nd-article h2 {
-    margin: var(--nt-space-12) 0 var(--nt-space-3);
-    padding-top: var(--nt-space-6);
-    border-top: var(--nt-border-width) solid var(--nt-border);
+    margin: var(--nt-space-14) 0 var(--nt-space-3);
+    padding-top: var(--nt-space-5);
+    border-top: var(--nt-border-width) solid var(--nd-rule);
     font-size: var(--nt-text-2xl);
+    font-weight: 800;
+    letter-spacing: -0.025em;
   }
 
   .nd-article h3 {
@@ -782,8 +850,19 @@
 
   .nd-prev-next a {
     display: grid;
-    gap: var(--nt-space-0-5);
+    min-width: min(16rem, 100%);
+    flex: 1;
+    gap: var(--nt-space-1);
+    padding: var(--nt-space-4) var(--nt-space-5);
+    border: var(--nt-border-width) solid var(--nd-rule);
+    border-radius: var(--nt-radius-surface);
+    color: var(--nt-text) !important;
     text-decoration: none;
+    transition: border-color var(--nt-duration-fast) var(--nt-ease-standard);
+  }
+
+  .nd-prev-next a:hover {
+    border-color: var(--nd-rule-strong);
   }
 
   .nd-prev-next a[data-dir='next'] {
@@ -795,8 +874,13 @@
     display: inline-flex;
     align-items: center;
     gap: var(--nt-space-1);
-    color: var(--nt-text-muted);
-    font-size: var(--nt-text-xs);
+    color: var(--nt-text-subtle);
+    font-family: var(--nt-font-family-mono);
+    font-size: 0.75rem;
+    font-variation-settings: 'MONO' 1;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   .nd-prev-next a[data-dir='next'] .nd-prev-next-dir {
@@ -804,7 +888,9 @@
   }
 
   .nd-prev-next-title {
-    font-weight: var(--nt-weight-semibold);
+    font-size: var(--nt-text-lg);
+    font-weight: 750;
+    letter-spacing: -0.015em;
   }
 
   .nd-prev-next a:hover .nd-prev-next-title {
@@ -814,39 +900,103 @@
 
   /* ------------------------------------------------------------------------------------------------- Home */
 
+  /* The home is a sheet of the project's manual (DESIGN.md): a registration grid, the device in the project's colour,
+     then bands with side heads. */
+
   .nd-home {
-    width: min(72rem, 100%);
-    margin-inline: auto;
-    padding: var(--nt-space-16) var(--nd-gutter) var(--nt-space-24);
+    --nd-sheet-width: 76rem;
+    --nd-edge: max(var(--nd-gutter), calc((100% - var(--nd-sheet-width)) / 2));
+    padding-bottom: var(--nt-space-24);
   }
 
   .nd-hero {
+    position: relative;
     display: grid;
-    max-width: 48rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--nt-space-12) var(--nt-space-16);
+    padding: clamp(3rem, 9vw, 7.5rem) var(--nd-edge) var(--nt-space-10);
+    border-bottom: var(--nt-border-width) solid var(--nd-rule);
+    background:
+      linear-gradient(var(--nd-grid) 1px, transparent 1px) 0 0 / 2rem 2rem,
+      linear-gradient(90deg, var(--nd-grid) 1px, transparent 1px) 0 0 / 2rem 2rem,
+      var(--nt-background);
+  }
+
+  /* Crop marks at two corners of the sheet. */
+  .nd-hero::before,
+  .nd-hero::after {
+    position: absolute;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 0 solid var(--nd-rule-strong);
+    content: '';
+  }
+
+  .nd-hero::before {
+    top: var(--nt-space-6);
+    left: calc(var(--nd-edge) - var(--nt-space-4));
+    border-width: 1px 0 0 1px;
+  }
+
+  .nd-hero::after {
+    right: calc(var(--nd-edge) - var(--nt-space-4));
+    bottom: var(--nt-space-4);
+    border-width: 0 1px 1px 0;
+  }
+
+  @media (min-width: 64rem) {
+    .nd-hero[data-device] {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+
+  .nd-hero-copy {
+    display: grid;
     justify-items: start;
-    gap: var(--nt-space-5);
-    margin-bottom: var(--nt-space-16);
+    gap: var(--nt-space-6);
   }
 
   .nd-hero h1 {
     margin: 0;
     font-family: var(--nt-font-family-display);
-    font-size: clamp(var(--nt-text-4xl), 8vw, calc(var(--nt-text-5xl) * 1.4));
-    font-weight: var(--nt-font-weight-heading);
-    letter-spacing: -0.03em;
-    line-height: 1;
-  }
-
-  .nd-tagline {
-    margin: 0;
-    color: var(--nt-text-muted);
-    font-size: clamp(var(--nt-text-lg), 2.4vw, var(--nt-text-2xl));
-    line-height: var(--nt-leading-snug);
+    font-size: clamp(3.25rem, 9vw, 6rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 0.92;
     text-wrap: balance;
   }
 
+  .nd-tagline {
+    max-width: 32ch;
+    margin: 0;
+    color: var(--nt-text);
+    font-size: clamp(var(--nt-text-lg), 2.2vw, 1.625rem);
+    font-weight: 430;
+    line-height: var(--nt-leading-snug);
+    text-wrap: pretty;
+  }
+
   .nd-install {
-    width: min(30rem, 100%);
+    width: min(28rem, 100%);
+  }
+
+  .nd-install .nd-code-pre {
+    display: flex;
+    gap: 0.75ch;
+    padding-inline-end: var(--nt-space-12);
+    border-color: var(--nd-rule-strong);
+    background: var(--nt-surface-raised);
+  }
+
+  .nd-install .nd-code-pre::before {
+    color: var(--nt-text-subtle);
+    content: '$';
+    content: '$' / '';
+  }
+
+  .nd-install .nd-code-copy {
+    opacity: 1;
   }
 
   .nd-actions {
@@ -855,82 +1005,536 @@
     gap: var(--nt-space-3);
   }
 
-  .nd-features,
-  .nd-projects ul {
+  /* The actions are the device's keys: the primary one in the project's colour. */
+  .nd-actions .nt-button {
+    --nt-button-radius: var(--nt-radius-control);
+    --nt-button-font-weight: 650;
+    --nt-button-shadow: 0 1px 2px color-mix(in oklab, var(--nt-shadow-color) 18%, transparent);
+  }
+
+  .nd-actions .nt-button[data-tone='primary'] {
+    --nt-button-solid: var(--nd-accent);
+    --nt-button-on-solid: var(--nd-accent-ink);
+    --nt-button-solid-hover: color-mix(in oklab, var(--nd-accent) 86%, var(--nd-accent-ink));
+    --nt-button-solid-active: color-mix(in oklab, var(--nd-accent) 78%, var(--nd-accent-ink));
+    --nt-button-shadow:
+      inset 0 -2px 0 color-mix(in oklab, var(--nt-shadow-color) 22%, transparent),
+      0 1px 2px color-mix(in oklab, var(--nt-shadow-color) 24%, transparent);
+  }
+
+  /* -------------------------------------------------------------------- The device */
+
+  .nd-device {
+    min-width: 0;
+    margin: 0;
+    padding: var(--nt-space-2) var(--nt-space-3) var(--nt-space-3);
+    border-radius: 1.375rem;
+    background: var(--nd-accent);
+    color: var(--nd-accent-ink);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--nd-accent-ink) 18%, transparent),
+      0 2px 4px color-mix(in oklab, var(--nt-shadow-color) 14%, transparent),
+      0 32px 64px -28px color-mix(in oklab, var(--nt-shadow-color) 42%, transparent);
+  }
+
+  .nd-device-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--nt-space-2);
+    padding: var(--nt-space-1-5) var(--nt-space-2) var(--nt-space-2-5);
+  }
+
+  .nd-device-bar,
+  .nd-title-block dt,
+  .nd-crumbs,
+  .nd-label {
+    font-family: var(--nt-font-family-mono);
+    font-size: 0.75rem;
+    font-variation-settings: 'MONO' 1;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .nd-device-model {
+    margin-inline-start: auto;
+  }
+
+  .nd-device-led {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--nt-radius-full);
+    background: currentColor;
+    box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 22%, transparent);
+  }
+
+  .nd-device-screen {
+    position: relative;
+    min-width: 0;
+    min-height: 20rem;
+    padding: clamp(var(--nt-space-4), 3vw, var(--nt-space-8));
+    border-radius: 0.875rem;
+    background: var(--nt-background);
+    color: var(--nt-text);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--nt-foreground) 14%, transparent),
+      inset 0 2px 6px color-mix(in oklab, var(--nt-shadow-color) 12%, transparent);
+  }
+
+  .nd-device-screen > * {
+    min-width: 0;
+  }
+
+  /* A part of the demo carries its number; the legend entry with the same number lights it. */
+  .nd-device [data-nd-part] {
+    position: relative;
+    border-radius: var(--nt-radius-control);
+    transition: box-shadow var(--nt-duration-fast) var(--nt-ease-standard);
+  }
+
+  .nd-device [data-nd-part]::after {
+    position: absolute;
+    z-index: 1;
+    top: -0.6875rem;
+    left: -0.6875rem;
+    content: attr(data-nd-part);
+    content: attr(data-nd-part) / '';
+    pointer-events: none;
+  }
+
+  .nd-device [data-nd-part]::after,
+  .nd-marker {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    width: 1.375rem;
+    height: 1.375rem;
+    place-items: center;
+    /* A disc whatever the theme inside the demo says about radii. */
+    border-radius: 999px;
+    background: var(--nt-foreground);
+    color: var(--nt-background);
+    font-family: var(--nt-font-family-mono);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    font-variation-settings: 'MONO' 1;
+    font-weight: 750;
+    line-height: 1;
+  }
+
+  .nd-device [data-nd-part][data-lit] {
+    box-shadow:
+      0 0 0 3px var(--nt-background),
+      0 0 0 5px var(--nt-foreground);
+  }
+
+  .nd-device [data-nd-part][data-lit]::after,
+  .nd-parts-list li[data-lit] .nd-marker {
+    background: var(--nd-accent);
+    color: var(--nd-accent-ink);
+    box-shadow: 0 0 0 2px var(--nt-foreground);
+    scale: 1.18;
+  }
+
+  /* Shared by demos: a readout of the device's state. */
+  .nd-readout {
+    display: grid;
+    margin: var(--nt-space-5) 0 0;
+    padding: var(--nt-space-3) var(--nt-space-4);
+    gap: var(--nt-space-1);
+    border-radius: var(--nt-radius-control);
+    background: var(--nt-foreground);
+    color: var(--nt-background);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-xs);
+    font-variation-settings: 'MONO' 1;
+  }
+
+  .nd-readout > div {
+    display: flex;
+    justify-content: space-between;
     gap: var(--nt-space-4);
-    margin: 0 0 var(--nt-space-16);
+  }
+
+  .nd-readout dt {
+    opacity: 0.72;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .nd-readout dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* -------------------------------------------------------------------- Title block */
+
+  .nd-title-block {
+    grid-column: 1 / -1;
+    justify-self: end;
+    width: min(40rem, 100%);
+  }
+
+  .nd-title-block dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border: var(--nt-border-width) solid var(--nd-rule-strong);
+    background: var(--nt-background);
+  }
+
+  @media (min-width: 40rem) {
+    .nd-title-block dl {
+      grid-auto-columns: minmax(0, auto);
+      grid-auto-flow: column;
+      grid-template-columns: none;
+    }
+  }
+
+  .nd-title-block dl > div {
+    padding: var(--nt-space-2) var(--nt-space-3);
+    border: 0 solid var(--nd-rule-strong);
+    border-inline-start-width: var(--nt-border-width);
+    margin-inline-start: calc(-1 * var(--nt-border-width));
+  }
+
+  .nd-title-block dt {
+    color: var(--nt-text-subtle);
+    font-size: 0.625rem;
+  }
+
+  .nd-title-block dd {
+    margin: var(--nt-space-0-5) 0 0;
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-sm);
+    font-variation-settings: 'MONO' 1;
+    overflow-wrap: anywhere;
+  }
+
+  .nd-title-block a {
+    color: inherit !important;
+  }
+
+  /* -------------------------------------------------------------------- Bands: side head, content */
+
+  .nd-band {
+    display: grid;
+    width: min(var(--nd-sheet-width), 100% - 2 * var(--nd-gutter));
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nt-space-6) var(--nt-space-10);
+    margin: var(--nt-space-20) auto 0;
+    padding-top: var(--nt-space-5);
+    border-top: 2px solid var(--nt-foreground);
+  }
+
+  @media (min-width: 56rem) {
+    .nd-band {
+      grid-template-columns: 13rem minmax(0, 1fr);
+    }
+  }
+
+  .nd-band > h2 {
+    margin: 0;
+    font-family: var(--nt-font-family-display);
+    font-size: var(--nt-text-2xl);
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .nd-parts-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+    gap: 0 var(--nt-space-8);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .nd-features li,
-  .nd-project {
-    padding: var(--nt-space-5);
-    border: var(--nt-border-width) solid var(--nt-border);
-    border-radius: var(--nd-radius);
-    background: var(--nt-surface);
-  }
-
-  .nd-features h2,
-  .nd-project h3 {
-    margin: var(--nt-space-3) 0 var(--nt-space-1);
-    font-size: var(--nt-text-lg);
-  }
-
-  .nd-project h3 {
-    margin-top: 0;
-  }
-
-  .nd-features p,
-  .nd-project p {
-    margin: 0;
-    color: var(--nt-text-muted);
-    font-size: var(--nt-text-sm);
-  }
-
-  .nd-feature-icon {
-    width: var(--nt-icon-size-lg);
-    height: var(--nt-icon-size-lg);
-    color: var(--nt-primary-text);
-  }
-
-  .nd-projects h2 {
-    margin: 0 0 var(--nt-space-4);
-    font-size: var(--nt-text-sm);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--nt-text-subtle);
-  }
-
-  .nd-project {
-    position: relative;
+  .nd-parts-list li {
     display: grid;
-    gap: var(--nt-space-2);
-    transition: border-color var(--nt-duration-fast) var(--nt-ease-standard);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--nt-space-4);
+    padding: var(--nt-space-5) 0;
+    border-bottom: var(--nt-border-width) solid var(--nd-rule);
   }
 
-  .nd-project:hover {
-    border-color: var(--nt-primary-border);
+  .nd-parts-list .nd-marker {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: var(--nt-text-xs);
   }
 
-  .nd-project h3 a {
-    color: var(--nt-text);
-    text-decoration: none;
-  }
-
-  .nd-project-meta {
+  .nd-parts-list h3 {
     display: flex;
     align-items: center;
     gap: var(--nt-space-2);
-    font-family: var(--nt-font-family-mono);
-    font-size: var(--nt-text-xs) !important;
+    margin: var(--nt-space-0-5) 0 var(--nt-space-1-5);
+    font-size: var(--nt-text-lg);
+    font-weight: 720;
+    letter-spacing: -0.015em;
   }
 
-  .nd-project-meta a {
-    margin-inline-start: auto;
-    font-family: var(--nt-font-family);
+  .nd-parts-list p {
+    margin: 0;
+    color: var(--nt-text-muted);
+    text-wrap: pretty;
+  }
+
+  .nd-feature-icon {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+  }
+
+  /* The spec sheet: label, leader, value. */
+  .nd-specs dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    gap: 0 var(--nt-space-10);
+    margin: 0;
+  }
+
+  .nd-specs dl > div {
+    display: flex;
+    align-items: baseline;
+    gap: var(--nt-space-3);
+    padding: var(--nt-space-3) 0;
+    border-bottom: var(--nt-border-width) solid var(--nd-rule);
+  }
+
+  .nd-specs dt {
+    display: flex;
+    flex: 1;
+    gap: var(--nt-space-3);
+    color: var(--nt-text-muted);
+  }
+
+  .nd-specs dt::after {
+    flex: 1;
+    border-bottom: 1px dotted var(--nd-rule-strong);
+    content: '';
+    translate: 0 -0.3em;
+  }
+
+  .nd-specs dd {
+    margin: 0;
+    font-family: var(--nt-font-family-display);
+    font-size: var(--nt-text-xl);
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  /* The docs' table of contents: one ruled row per chapter, its pages flowing beside the title. */
+  .nd-chapters {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nd-chapter {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--nt-space-1) var(--nt-space-4);
+    padding: var(--nt-space-4) 0;
+    border-bottom: var(--nt-border-width) solid var(--nd-rule);
+  }
+
+  .nd-chapter:first-child {
+    padding-top: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .nd-chapter {
+      grid-template-columns: 2.5rem 14rem minmax(0, 1fr);
+    }
+  }
+
+  .nd-chapter-number {
+    color: var(--nt-text-subtle);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-sm);
+    font-variant-numeric: tabular-nums;
+    font-variation-settings: 'MONO' 1;
+    line-height: 1.75rem;
+  }
+
+  .nd-chapter h3 {
+    margin: 0;
+    font-size: var(--nt-text-lg);
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    line-height: 1.75rem;
+  }
+
+  .nd-chapter ul {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2 / -1;
+    gap: var(--nt-space-1) var(--nt-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.75rem;
+  }
+
+  @media (min-width: 48rem) {
+    .nd-chapter ul {
+      grid-column: 3;
+    }
+  }
+
+  .nd-chapter a {
+    color: var(--nt-text) !important;
+    text-decoration: none;
+  }
+
+  .nd-chapter li a {
+    color: var(--nt-text-muted) !important;
+  }
+
+  .nd-chapter a:hover {
+    color: var(--nt-text) !important;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* -------------------------------------------------------------------- The rack (org landing) */
+
+  .nd-rack ul {
+    display: grid;
+    gap: var(--nt-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nd-module {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border: var(--nt-border-width) solid var(--nd-rule-strong);
+    border-radius: 0.875rem;
+    background: var(--nt-surface-raised);
+    transition:
+      translate var(--nt-duration-fast) var(--nt-ease-standard),
+      box-shadow var(--nt-duration-fast) var(--nt-ease-standard);
+  }
+
+  @media (min-width: 48rem) {
+    .nd-module {
+      grid-template-columns: 9rem minmax(0, 1fr) auto;
+      align-items: stretch;
+    }
+  }
+
+  .nd-module:hover {
+    box-shadow: 0 12px 28px -18px color-mix(in oklab, var(--nt-shadow-color) 50%, transparent);
+    translate: 0 -1px;
+  }
+
+  .nd-module-plate {
+    display: flex;
+    align-items: flex-end;
+    min-height: 3rem;
+    padding: var(--nt-space-3) var(--nt-space-4);
+    background: var(--nd-module);
+    color: var(--nd-module-ink);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-sm);
+    font-variation-settings: 'MONO' 1;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .nd-module-body {
+    padding: var(--nt-space-4) var(--nt-space-5);
+  }
+
+  .nd-module h3 {
+    margin: 0 0 var(--nt-space-1);
+    font-size: var(--nt-text-xl);
+    font-weight: 780;
+    letter-spacing: -0.02em;
+  }
+
+  .nd-module h3 a {
+    color: var(--nt-text) !important;
+    text-decoration: none;
+  }
+
+  /* The whole module opens the project; the repository link stays reachable above it. */
+  .nd-module h3 a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .nd-module h3 a:focus-visible {
+    outline: none;
+  }
+
+  .nd-module:has(h3 a:focus-visible) {
+    outline: var(--nt-focus-ring-width) solid var(--nt-focus-ring-color);
+    outline-offset: var(--nt-focus-ring-offset);
+  }
+
+  .nd-module-body p {
+    max-width: 62ch;
+    margin: 0;
+    color: var(--nt-text-muted);
+  }
+
+  .nd-module-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--nt-space-3);
+    margin: 0;
+    padding: 0 var(--nt-space-5) var(--nt-space-4);
+    font-family: var(--nt-font-family-mono);
+    font-size: var(--nt-text-xs);
+    font-variation-settings: 'MONO' 1;
+  }
+
+  @media (min-width: 48rem) {
+    .nd-module-meta {
+      padding: var(--nt-space-4) var(--nt-space-5);
+    }
+  }
+
+  .nd-module-meta a {
+    position: relative;
+    z-index: 1;
+    color: var(--nt-text-muted) !important;
+  }
+
+  /* -------------------------------------------------------------------- Motion: the device powers on once */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nd-device-screen {
+      animation: nd-power-on 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .nd-device [data-nd-part]::after,
+    .nd-marker {
+      transition:
+        scale 360ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color var(--nt-duration-fast) var(--nt-ease-standard);
+    }
+
+    @keyframes nd-power-on {
+      from {
+        clip-path: inset(46% 0 round 0.875rem);
+        filter: blur(6px) brightness(1.3);
+      }
+
+      to {
+        clip-path: inset(0 round 0.875rem);
+        filter: none;
+      }
+    }
   }
 
   /* ------------------------------------------------------------------------------------------------- 404 and footer */
@@ -957,15 +1561,40 @@
     font-weight: var(--nt-weight-semibold);
   }
 
+  /* The colophon: an inverted band that closes the sheet. */
   .nd-footer {
-    padding: var(--nt-space-6) var(--nd-gutter);
-    border-top: var(--nt-border-width) solid var(--nt-border);
-    color: var(--nt-text-subtle);
+    padding: var(--nt-space-10) var(--nd-gutter);
+    background: var(--nt-foreground);
+    color: var(--nt-background);
     font-size: var(--nt-text-sm);
+  }
+
+  .nd-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--nt-space-4);
+    max-width: 76rem;
+    margin-inline: auto;
   }
 
   .nd-footer p {
     margin: 0;
+  }
+
+  .nd-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--nt-space-2);
+    font-family: var(--nt-font-family-display);
+    font-size: var(--nt-text-2xl);
+    font-weight: 880;
+    letter-spacing: -0.04em;
+  }
+
+  .nd-footer a:focus-visible {
+    outline-color: currentColor;
   }
 
   .nd-footer a {
@@ -1132,6 +1761,30 @@
 
     .nd-code-copy {
       opacity: 1;
+    }
+
+    .nd-device,
+    .nd-module-plate {
+      border: 2px solid CanvasText;
+    }
+
+    .nd-device [data-nd-part]::after,
+    .nd-marker {
+      forced-color-adjust: none;
+      background: CanvasText;
+      color: Canvas;
+    }
+
+    .nd-device [data-nd-part][data-lit]::after,
+    .nd-parts-list li[data-lit] .nd-marker {
+      background: Highlight;
+      color: HighlightText;
+    }
+
+    .nd-brand::before,
+    .nd-footer-brand::before,
+    .nd-sidebar-link[aria-current='page']::before {
+      border: 1px solid CanvasText;
     }
   }
 }

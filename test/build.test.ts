@@ -94,7 +94,9 @@ describe('build', () => {
 
   test('prerenders the content into the HTML', () => {
     const html = read(based, 'getting-started/index.html');
-    expect(html).toContain('<html lang="en" data-nt-theme="site" data-nt-mode="system">');
+    expect(html).toMatch(
+      /<html lang="en" data-nt-theme="site" data-nt-mode="system" style="--nd-accent: #[\da-f]{6}; --nd-accent-ink: #[\da-f]{6}">/,
+    );
     expect(html).toContain('Welcome to the fixture.');
     expect(html).toContain('class="nd-callout"');
     expect(html).toMatch(/<pre class="[^"]*shiki/);
@@ -199,7 +201,7 @@ describe('build failures and options', () => {
     });
     const { outDir } = await build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: {} });
     expect(read(outDir, 'llms.txt')).toBe('mine\n');
-    expect(read(outDir, 'index.html')).toContain('style="--nt-primary: #0e5a85"');
+    expect(read(outDir, 'index.html')).toContain('style="--nd-accent: #0e5a85; --nd-accent-ink: #ffffff"');
   }, 120_000);
 });
 

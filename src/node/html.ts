@@ -10,8 +10,9 @@ export interface ShellParts {
   description: string | null;
   base: string;
   theme: ThemeName;
-  /** Overrides `--nt-primary` on `<html>`. */
-  accent?: string | null | undefined;
+  /** The project's faceplate colour and its ink: `--nd-accent` and `--nd-accent-ink` on `<html>`. */
+  accent: string;
+  accentForeground: string;
   css: string[];
   preload: string[];
   /** URL of the client entry module. */
@@ -23,7 +24,7 @@ export interface ShellParts {
 
 /** The HTML document around a prerendered page. The colour-mode script runs before any stylesheet loads. */
 export function shell(parts: ShellParts): string {
-  const style = parts.accent ? ` style="--nt-primary: ${escapeHtml(parts.accent)}"` : '';
+  const style = ` style="--nd-accent: ${escapeHtml(parts.accent)}; --nd-accent-ink: ${escapeHtml(parts.accentForeground)}"`;
   const head = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',

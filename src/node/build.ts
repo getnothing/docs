@@ -118,6 +118,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
         base: config.base,
         theme: config.theme,
         accent: config.accent,
+        accentForeground: config.accentForeground,
         css: assets.css,
         preload: assets.preload,
         entry: assets.entry,

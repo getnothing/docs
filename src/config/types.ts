@@ -35,13 +35,26 @@ export interface HomeFeature {
   icon?: IconName;
 }
 
+/** A line of the home's spec sheet: real figures only, e.g. `{ label: 'Icons', value: '1,512' }`. */
+export interface HomeSpec {
+  label: string;
+  value: string;
+}
+
 export interface HomeConfig {
   /** Shown with a copy button, e.g. `'pnpm add @getnothing/ui'`. */
   install?: string;
   actions?: HomeAction[];
+  /**
+   * The parts legend, numbered from 1. An element of the demo marked `data-nd-part="<n>"` carries the same number,
+   * and the two light up together.
+   */
   features?: HomeFeature[];
-  /** Module path (from the repository root) whose default export is rendered under the hero. */
+  /** Module path (from the repository root) whose default export runs live in the hero's device. */
   demo?: string;
+  specs?: HomeSpec[];
+  /** The docs' table of contents under the hero (default `true` when the site has docs). */
+  contents?: boolean;
   /** Org landing: a grid of every getnothing project. */
   projectGrid?: boolean;
 }
@@ -96,8 +109,13 @@ export interface DocsConfig {
   /** A literal version, or a package.json to read it from. */
   version?: string | { from: string };
   theme?: ThemeName;
-  /** Overrides `--nt-primary`. */
+  /**
+   * The project's faceplate colour (hex): the home's device, the active marks of the shell. Defaults to the project's
+   * colour; the ink on it is picked for contrast. Buttons and links keep the theme's `--nt-primary`.
+   */
   accent?: string;
+  /** A stylesheet (path from the root) loaded after the shell's, for the project's own rules. */
+  css?: string;
   /** Markdown / MDX folder (default `'docs'`); `false` for a home-only site. */
   contentDir?: string | false;
   /** Home page from config (default `{}`); `false` when `/` comes from `<contentDir>/index`. */
@@ -127,7 +145,11 @@ export interface ResolvedConfig {
   repoUrl: string;
   version: string | null;
   theme: ThemeName;
-  accent: string | null;
+  accent: string;
+  /** `#ffffff` or `#0b0c0e`, whichever reads best on `accent`. */
+  accentForeground: string;
+  /** Absolute path, or `null`. */
+  css: string | null;
   /** Absolute path, or `null` for a home-only site. */
   contentDir: string | null;
   home: HomeConfig | null;

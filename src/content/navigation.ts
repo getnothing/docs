@@ -23,3 +23,14 @@ function flatten(nodes: SidebarNode[]): SidebarNode[] {
     ...flatten(node.children ?? []),
   ]);
 }
+
+/** The groups above `route` in the sidebar, outermost first; empty for a top-level page or one outside the sidebar. */
+export function breadcrumbs(sidebar: SidebarNode[], route: string): Array<{ label: string; route: string | null }> {
+  for (const node of sidebar) {
+    if (!node.children) continue;
+    if (node.children.some((child) => child.route === route)) return [{ label: node.label, route: node.route ?? null }];
+    const below = breadcrumbs(node.children, route);
+    if (below.length > 0) return [{ label: node.label, route: node.route ?? null }, ...below];
+  }
+  return [];
+}

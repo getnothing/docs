@@ -235,6 +235,76 @@ describe('home', () => {
     expect(screen.getByTestId('wheelchair').closest('li')).toHaveTextContent('Accessible');
   });
 
+  test('runs the demo inside the device, captioned', () => {
+    const Demo = () => <button type="button">Demo control</button>;
+    render(<App site={siteData({ home: { demo: 'docs/_demo.tsx' } })} route="/" Page={Demo} pageProps={{}} toc={[]} />);
+    const device = screen.getByRole('figure', { name: 'Live demo: nothing ui 0.11.0' });
+    expect(within(device).getByRole('button', { name: 'Demo control' })).toBeInTheDocument();
+  });
+
+  test('has no device without a demo', () => {
+    renderApp('/');
+    expect(screen.queryByRole('figure')).toBeNull();
+  });
+
+  test('numbers the parts and lights the demo part a legend entry names', async () => {
+    const user = userEvent.setup();
+    const Demo = () => (
+      <div data-nd-part="1">
+        <button type="button">Theme</button>
+      </div>
+    );
+    const home = {
+      demo: 'docs/_demo.tsx',
+      features: [
+        { title: 'Themes', description: 'Four themes.' },
+        { title: 'Accessible', description: 'APG patterns.' },
+      ],
+    };
+    render(<App site={siteData({ home })} route="/" Page={Demo} pageProps={{}} toc={[]} />);
+    const parts = screen.getByRole('list', { name: 'Parts' });
+    const items = within(parts).getAllByRole('listitem');
+    expect(items[0]?.textContent).toMatch(/^1\s*Themes/);
+    expect(items[1]?.textContent).toMatch(/^2\s*Accessible/);
+    const part = screen.getByRole('button', { name: 'Theme' }).parentElement!;
+    expect(part).not.toHaveAttribute('data-lit');
+    await user.hover(items[0]!);
+    expect(part).toHaveAttribute('data-lit');
+    expect(items[0]).toHaveAttribute('data-lit');
+    await user.unhover(items[0]!);
+    expect(part).not.toHaveAttribute('data-lit');
+    await user.click(screen.getByRole('button', { name: 'Theme' }));
+    expect(items[0]).toHaveAttribute('data-lit');
+  });
+
+  test('prints the spec sheet', () => {
+    renderApp('/', siteData({ home: { specs: [{ label: 'Components', value: '12' }] } }));
+    const specs = screen.getByRole('region', { name: 'Specifications' });
+    expect(within(specs).getByRole('term')).toHaveTextContent('Components');
+    expect(within(specs).getByRole('definition')).toHaveTextContent('12');
+  });
+
+  test('indexes the docs from the sidebar', () => {
+    renderApp('/');
+    const contents = screen.getByRole('navigation', { name: 'Contents' });
+    expect(within(contents).getByRole('link', { name: 'Getting started' })).toHaveAttribute(
+      'href',
+      '/ui/getting-started/',
+    );
+    expect(within(contents).getByRole('heading', { name: 'Components' })).toBeInTheDocument();
+    expect(within(contents).getByRole('link', { name: 'Select' })).toHaveAttribute('href', '/ui/components/select/');
+  });
+
+  test('signs the sheet with the revision and the source', () => {
+    renderApp('/');
+    const block = screen.getByRole('group', { name: 'Title block' });
+    expect(block).toHaveTextContent('0.11.0');
+    expect(within(block).getByRole('link', { name: 'getnothing/ui' })).toHaveAttribute(
+      'href',
+      'https://github.com/getnothing/ui',
+    );
+  });
+
   test('lists every project grouped on the org landing', () => {
     renderApp('/', siteData({ project: 'website', home: { projectGrid: true } }));
     for (const group of ['Libraries', 'Tools', 'Apps'])
@@ -271,6 +341,13 @@ describe('doc page', () => {
       'https://github.com/getnothing/ui/edit/main/docs/getting-started.md',
     );
     expect(screen.getByText(/Updated/)).toHaveTextContent('Updated Dec 1, 2026');
+  });
+
+  test('shows where the page sits in the sidebar', () => {
+    renderApp('/components/popover/');
+    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(crumbs).toHaveTextContent('Components');
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBe(crumbs);
   });
 
   test('leaves the metadata out when unknown', () => {

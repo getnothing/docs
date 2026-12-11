@@ -5,6 +5,7 @@ export type {
   HomeAction,
   HomeConfig,
   HomeFeature,
+  HomeSpec,
   NavLink,
   PagesContext,
   ProjectId,

@@ -119,6 +119,12 @@ describe('stylesModule', () => {
     const { config } = await fixture();
     expect(stylesModule(config)).toMatch(/import '\/[^']*@fontsource-variable\/recursive\/full\.css';/);
   });
+
+  test("imports the project's stylesheet last", async () => {
+    const { config } = await fixture();
+    const source = stylesModule({ ...config, css: '/site/docs/site.css' });
+    expect(source.trim().split('\n').at(-1)).toBe("import '/site/docs/site.css';");
+  });
 });
 
 describe('iconsModule', () => {
