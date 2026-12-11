@@ -1,0 +1,47 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { lastUpdated } from './git.ts';
+
+function repo(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'nothing-docs-git-'));
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: dir, stdio: 'ignore' });
+  git('init', '-q');
+  writeFileSync(join(dir, 'tracked.md'), 'x');
+  git('add', '.');
+  git(
+    '-c',
+    'user.name=Test',
+    '-c',
+    'user.email=test@example.com',
+    'commit',
+    '-q',
+    '-m',
+    'init',
+    '--date',
+    '2026-01-02T03:04:05Z',
+  );
+  return dir;
+}
+
+describe('lastUpdated', () => {
+  test('returns the date of the last commit touching the file', async () => {
+    const dir = repo();
+    const date = await lastUpdated(join(dir, 'tracked.md'));
+    expect(date).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  test('returns null for an untracked file', async () => {
+    const dir = repo();
+    writeFileSync(join(dir, 'new.md'), 'x');
+    await expect(lastUpdated(join(dir, 'new.md'))).resolves.toBeNull();
+  });
+
+  test('returns null outside a git repository', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'nothing-docs-nogit-'));
+    writeFileSync(join(dir, 'a.md'), 'x');
+    await expect(lastUpdated(join(dir, 'a.md'))).resolves.toBeNull();
+  });
+});
