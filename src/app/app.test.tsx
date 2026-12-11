@@ -80,7 +80,7 @@ describe('header', () => {
       expect(within(panel).getByRole('link', { name: new RegExp(project.name) })).toBeInTheDocument();
     expect(within(panel).getByRole('link', { name: /nothing ui/ })).toHaveAttribute('aria-current', 'page');
     expect(within(panel).getByRole('link', { name: /nothing icons/ })).toHaveTextContent('0.1.0');
-    expect(within(panel).getByRole('link', { name: /nothing docs/ })).toHaveTextContent('development');
+    expect(within(panel).getByRole('link', { name: /nothing boilerplate/ })).toHaveTextContent('development');
   });
 
   test('links the repository', () => {
@@ -242,6 +242,21 @@ describe('home', () => {
     const icons = screen.getByRole('heading', { level: 3, name: 'nothing icons' }).closest('li');
     expect(icons).toHaveTextContent('1,512 icons');
     expect(icons).toHaveTextContent('0.1.0');
+  });
+
+  test('renders inline code in project descriptions and lists docs and the landing as live', () => {
+    renderApp('/', siteData({ project: 'website', home: { projectGrid: true } }));
+    const ui = screen.getByRole('heading', { level: 3, name: 'nothing ui' }).closest('li');
+    expect(ui?.querySelector('code')).toHaveTextContent('llms.txt');
+    expect(ui).not.toHaveTextContent('`');
+    for (const name of ['nothing docs', 'getnothing website']) {
+      const card = screen.getByRole('heading', { level: 3, name }).closest('li');
+      expect(card).not.toHaveTextContent('development');
+      expect(within(card as HTMLElement).getByRole('link', { name })).toHaveAttribute(
+        'href',
+        `https://getnothing.github.io/${name === 'nothing docs' ? 'docs' : 'website'}/`,
+      );
+    }
   });
 });
 

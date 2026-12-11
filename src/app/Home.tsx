@@ -70,6 +70,13 @@ export function Home({
   );
 }
 
+/** `inline code` in a project description becomes <code>. */
+function inlineCode(text: string): ReactNode[] {
+  return text
+    .split(/(`[^`]+`)/)
+    .map((part, index) => (/^`[^`]+`$/.test(part) ? <code key={index}>{part.slice(1, -1)}</code> : part));
+}
+
 function ProjectGrid({ site }: { site: SiteData }) {
   return (
     <div className="nd-projects">
@@ -84,7 +91,7 @@ function ProjectGrid({ site }: { site: SiteData }) {
                   <h3>
                     <a href={project.site ?? project.repo}>{project.name}</a>
                   </h3>
-                  <p>{projectDescription(project, site.iconCount)}</p>
+                  <p>{inlineCode(projectDescription(project, site.iconCount))}</p>
                   <p className="nd-project-meta">
                     {version && <span>{version}</span>}
                     {project.status !== 'live' && (
