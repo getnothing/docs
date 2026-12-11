@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.2.0
+
+### Minor Changes
+
+- 397bdda: Redesign the shell as a field manual: the home runs the project's demo in a device framed in the project's colour, with numbered parts, a spec sheet and the docs' contents; doc pages get breadcrumbs and a calmer reading column. New options: a per-project accent with a contrasted ink, a project stylesheet, home specs and contents.
+
 ## 0.1.5
 
 ### Patch Changes
