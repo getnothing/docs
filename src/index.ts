@@ -13,3 +13,11 @@ export type {
   TocItem,
 } from './config/types.ts';
 export { normalizeBase, withBase, isExternal } from './url.ts';
+export { Callout, type CalloutProps, type CalloutType } from './components/callout.tsx';
+export { CodeBlock } from './components/code-block.tsx';
+export { CodeGroup, type CodeGroupProps } from './components/code-group.tsx';
+export { Kbd } from './components/kbd.tsx';
+export { PackageManagerTabs, type PackageManagerTabsProps } from './components/package-manager-tabs.tsx';
+export { PropsTable, type PropRow } from './components/props-table.tsx';
+export { Steps } from './components/steps.tsx';
+export { StoryPreview, type StoryPreviewProps } from './components/story-preview.tsx';
