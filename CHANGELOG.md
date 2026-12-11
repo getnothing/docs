@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.2.5
+
+### Patch Changes
+
+- 8069912: Depend on @getnothing/ui `>=0.11.0 <1` and @getnothing/icons `>=0.1.0 <1` instead of `workspace:^`, so the package installs outside the monorepo and accepts their next 0.x minors.
+
 ## 0.2.4
 
 ### Patch Changes
