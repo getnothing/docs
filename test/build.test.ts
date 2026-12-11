@@ -219,6 +219,16 @@ describe('package resolution', () => {
     const { outDir } = await build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: {} });
     expect(read(outDir, 'api/greeting/index.html')).toMatch(/class="nt-badge[^"]*"[^>]*>From ui</);
   }, 120_000);
+
+  test('a site without React of its own builds with the React of docs', async () => {
+    const root = copy();
+    // As the cli and mcp repos: no React, no ui, nothing but Markdown.
+    rmSync(join(root, 'node_modules'));
+    mkdirSync(join(root, 'node_modules'));
+    const { outDir } = await build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: {} });
+    expect(read(outDir, 'getting-started/index.html')).toContain('<h1');
+    expect(read(outDir, 'api/greeting/index.html')).toMatch(/The (<!-- -->)?Greeting(<!-- -->)? component/);
+  }, 120_000);
 });
 
 describe('cli', () => {

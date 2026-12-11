@@ -23,16 +23,19 @@ export function workDir(config: ResolvedConfig): string {
 }
 
 /**
- * A site can import every getnothing package this one depends on (ui, icons) without depending on it: icons cannot
- * depend on ui, which depends on icons. Resolved from the site first, then from this package.
+ * A site can import React and every getnothing package this one depends on (ui, icons) without depending on them:
+ * icons cannot depend on ui, which depends on icons, and the cli has no React. Resolved from the site first, then from
+ * this package.
  */
+const FALLBACK = /^(@getnothing\/|react$|react\/|react-dom$|react-dom\/)/;
+
 function getnothingPackages(): Plugin {
   const from = packageFile('index');
   return {
     name: 'nothing-docs:getnothing-packages',
     enforce: 'pre',
     async resolveId(source, importer, options) {
-      if (!source.startsWith('@getnothing/') || importer === from) return null;
+      if (!FALLBACK.test(source) || importer === from) return null;
       const own = await this.resolve(source, importer, { ...options, skipSelf: true });
       return own ?? this.resolve(source, from, { ...options, skipSelf: true });
     },
