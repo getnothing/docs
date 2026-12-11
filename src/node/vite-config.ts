@@ -2,7 +2,7 @@ import { join } from 'node:path';
 
 import mdx from '@mdx-js/rollup';
 import react from '@vitejs/plugin-react';
-import type { BuildEnvironmentOptions, InlineConfig, PluginOption } from 'vite';
+import type { BuildEnvironmentOptions, InlineConfig, Plugin, PluginOption } from 'vite';
 
 import type { ResolvedConfig } from '../config/types.ts';
 import { mdxOptions } from '../markdown/pipeline.ts';
@@ -22,6 +22,23 @@ export function workDir(config: ResolvedConfig): string {
   return join(config.root, 'node_modules', '.nothing-docs');
 }
 
+/**
+ * A site can import every getnothing package this one depends on (ui, icons) without depending on it: icons cannot
+ * depend on ui, which depends on icons. Resolved from the site first, then from this package.
+ */
+function getnothingPackages(): Plugin {
+  const from = packageFile('index');
+  return {
+    name: 'nothing-docs:getnothing-packages',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+      if (!source.startsWith('@getnothing/') || importer === from) return null;
+      const own = await this.resolve(source, importer, { ...options, skipSelf: true });
+      return own ?? this.resolve(source, from, { ...options, skipSelf: true });
+    },
+  };
+}
+
 /** The whole Vite configuration of a site; user Vite configs are not read (v1). */
 export function createViteConfig(
   config: ResolvedConfig,
@@ -33,6 +50,7 @@ export function createViteConfig(
     { enforce: 'pre', ...mdx({ ...mdxOptions(config, routesByFile), include: /\.mdx?$/ }) },
     react({ include: /\.(mdx?|[jt]sx?)$/ }),
     nothingDocsPlugin(config, routesByFile),
+    getnothingPackages(),
   ];
   const base: InlineConfig = {
     configFile: false,

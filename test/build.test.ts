@@ -1,5 +1,15 @@
 import { execFile } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { promisify } from 'node:util';
@@ -190,6 +200,24 @@ describe('build failures and options', () => {
     const { outDir } = await build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: {} });
     expect(read(outDir, 'llms.txt')).toBe('mine\n');
     expect(read(outDir, 'index.html')).toContain('style="--nt-primary: #0e5a85"');
+  }, 120_000);
+});
+
+describe('package resolution', () => {
+  test('pages can import the getnothing packages docs depends on, even when the site does not', async () => {
+    const root = copy();
+    // The site's own node_modules holds only React (as icons, which cannot depend on ui: ui depends on icons).
+    rmSync(join(root, 'node_modules'));
+    mkdirSync(join(root, 'node_modules'));
+    for (const name of ['react', 'react-dom']) {
+      symlinkSync(join(PACKAGE, 'node_modules', name), join(root, 'node_modules', name));
+    }
+    writeFileSync(
+      join(root, 'src', 'api-page.tsx'),
+      "import { Badge } from '@getnothing/ui';\n\nexport default function ApiPage() {\n  return <Badge>From ui</Badge>;\n}\n",
+    );
+    const { outDir } = await build({ root, out: mkdtempSync(join(tmpdir(), 'nd-out-')), env: {} });
+    expect(read(outDir, 'api/greeting/index.html')).toMatch(/class="nt-badge[^"]*"[^>]*>From ui</);
   }, 120_000);
 });
 
