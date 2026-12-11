@@ -7,7 +7,7 @@ const run = promisify(execFile);
 const shallow = new Map<string, Promise<boolean>>();
 
 /** Whether the repository holding `dir` is a shallow clone, asked once per folder. */
-function isShallow(dir: string): Promise<boolean> {
+export function isShallow(dir: string): Promise<boolean> {
   const cached = shallow.get(dir);
   if (cached) return cached;
   const answer = run('git', ['rev-parse', '--is-shallow-repository'], { cwd: dir }).then(

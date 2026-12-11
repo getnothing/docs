@@ -59,6 +59,12 @@ export default defineConfig({
     },
     { name: 'toc', type: 'TocItem[]', description: 'The "On this page" entries: `{ id, text, depth: 2 | 3 }`.' },
     { name: 'editPath', type: 'string', description: 'File an "Edit on GitHub" link should open.' },
+    {
+      name: 'locale',
+      type: "'en' | 'fr' | 'es'",
+      default: 'defaultLocale',
+      description: "The page's language. Another locale's page translates the default one on the same `route`.",
+    },
   ]}
 />
 
@@ -79,6 +85,30 @@ export default function ComponentPage({ meta, stories }) {
   );
 }
 ```
+
+## In other languages
+
+On a site with `locales`, `pages()` also receives `locales` and `defaultLocale`. Return the page once per language it
+is translated into, with the same `route` and its `locale`: the build serves it under that language's prefix
+(`/fr/components/button/`), as a translation. A language you return no page for shows the default one with a "not
+translated yet" notice.
+
+```ts
+pages: ({ locales }) =>
+  locales.map((locale) => ({
+    route: '/components/button/',
+    locale,
+    title: 'Button',
+    module: 'site/component-page.tsx',
+    props: { text: words[locale] },
+    sidebar: { group: groupLabel[locale] },
+    editPath: locale === 'en' ? 'src/button.meta.ts' : `src/button.meta.${locale}.ts`,
+  })),
+```
+
+The page module reads the reader's language with `useI18n()` from `@getnothing/docs`, for the words it writes itself.
+Give each language's page the `editPath` of the file its words come from:
+[`nothing-docs i18n`](./writing-pages.mdx#what-is-left-to-translate) compares those files to tell a stale translation.
 
 ## StoryPreview
 

@@ -90,6 +90,11 @@ export interface GeneratedPage {
   toc?: TocItem[];
   /** Path from the root of the file an "Edit on GitHub" link should open. */
   editPath?: string;
+  /**
+   * The page's language (default: `defaultLocale`). A page in another locale is the translation of the default
+   * locale's page on the same `route`, served under that locale's prefix.
+   */
+  locale?: Locale;
 }
 
 /** What `pages()` receives. */
@@ -101,6 +106,9 @@ export interface PagesContext {
    * for `<CodeBlock className="shiki" dangerouslySetInnerHTML={{ __html }} />`.
    */
   highlight: (code: string, lang: string) => Promise<string>;
+  /** The site's languages, the default one first: return a page per language it is translated into. */
+  locales: Locale[];
+  defaultLocale: Locale;
 }
 
 /**

@@ -121,12 +121,12 @@ async function contentPage(
   };
 }
 
-async function generatedPage(config: ResolvedConfig, page: GeneratedPage): Promise<PageEntry> {
-  const route = normalizeRoute(page.route);
+async function generatedPage(config: ResolvedConfig, page: GeneratedPage, locale: Locale): Promise<PageEntry> {
+  const key = normalizeRoute(page.route);
   return {
-    route,
-    locale: config.defaultLocale,
-    key: route,
+    route: localeRoute(config, key, locale),
+    locale,
+    key,
     translated: true,
     kind: 'generated',
     file: page.module,
@@ -199,9 +199,29 @@ export async function collectPages(config: ResolvedConfig): Promise<PageEntry[]>
     };
     add(changelog, relative(config.root, config.changelog));
   }
+  /** Generated pages in the other locales, by locale and key. */
+  const generatedTranslations = new Map<Locale, Map<string, GeneratedPage>>();
   if (config.pages) {
-    for (const page of await config.pages({ root: config.root, highlight })) {
-      add(await generatedPage(config, page), `generated page ${page.module}`);
+    const generated = await config.pages({ root: config.root, highlight, locales: config.locales, defaultLocale });
+    for (const page of generated) {
+      const locale = page.locale ?? defaultLocale;
+      if (locale === defaultLocale) add(await generatedPage(config, page, locale), `generated page ${page.module}`);
+    }
+    for (const page of generated) {
+      const locale = page.locale ?? defaultLocale;
+      if (locale === defaultLocale) continue;
+      const key = normalizeRoute(page.route);
+      if (!config.locales.includes(locale)) {
+        throw new ConfigError(`generated page ${key} is in ${locale}, which is not in locales`);
+      }
+      if (!pages.some((entry) => entry.kind === 'generated' && entry.key === key)) {
+        throw new ConfigError(
+          `generated page ${key} in ${locale} translates no page: ${defaultLocale} has nothing on ${key}`,
+        );
+      }
+      const byKey = generatedTranslations.get(locale) ?? new Map<string, GeneratedPage>();
+      if (byKey.has(key)) throw new ConfigError(`two generated pages on ${key} in ${locale}`);
+      generatedTranslations.set(locale, byKey.set(key, page));
     }
   }
   add(special('not-found', '/404/', messages.notFound.title, defaultLocale), 'the 404 page');
@@ -228,6 +248,12 @@ export async function collectPages(config: ResolvedConfig): Promise<PageEntry[]>
       const translated = translations.get(original.key);
       if (translated) {
         add(translated, relative(config.root, translated.file ?? ''));
+        continue;
+      }
+      const generated =
+        original.kind === 'generated' ? generatedTranslations.get(locale)?.get(original.key) : undefined;
+      if (generated) {
+        add(await generatedPage(config, generated, locale), `generated page ${generated.module} in ${locale}`);
         continue;
       }
       const route = localeRoute(config, original.key, locale);

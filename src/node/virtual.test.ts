@@ -69,6 +69,19 @@ describe('routesModule', () => {
       .find((entry) => entry.includes('"/api/x/"'));
     expect(line).toContain('virtual:nothing-docs/page/0');
   });
+
+  test('gives a translated generated page its own module, an untranslated one its original', async () => {
+    const page = { route: '/api/x/', title: 'X', module: 'src/x.tsx' };
+    const { config, pages } = await fixture({
+      locales: ['en', 'fr', 'es'],
+      pages: () => [page, { ...page, locale: 'fr', props: { size: 'grand' } }],
+    });
+    const lines = routesModule(config, pages).split('\n');
+    const moduleOf = (route: string) => /page\/\d+/.exec(lines.find((line) => line.includes(`"${route}"`)) ?? '')?.[0];
+    expect(moduleOf('/api/x/')).toBe('page/0');
+    expect(moduleOf('/fr/api/x/')).toBe('page/1');
+    expect(moduleOf('/es/api/x/')).toBe('page/0');
+  });
 });
 
 describe('generatedPageModule', () => {

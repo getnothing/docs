@@ -55,3 +55,6 @@ PAGES_BASE_PATH=/ui nothing-docs preview
 
 The build fails on a link to a missing page, a static file that collides with a generated one, an invalid
 frontmatter field, a route served by two pages, or an unknown feature icon. Each message names the file at fault.
+
+Missing and stale translations never fail it: the shared CI workflow lists them as a warning, with
+[`nothing-docs i18n`](./writing-pages.mdx#what-is-left-to-translate).

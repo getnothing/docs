@@ -74,11 +74,12 @@ Preview the result exactly as GitHub Pages will serve it:
 
 ## Commands
 
-| Command                | What it does                                            |
-| ---------------------- | ------------------------------------------------------- |
-| `nothing-docs dev`     | Serves the site with live reload (port 5173).           |
-| `nothing-docs build`   | Prerenders the site into `--out` (default `dist/site`). |
-| `nothing-docs preview` | Serves the built site under its base (port 4173).       |
+| Command                | What it does                                                    |
+| ---------------------- | --------------------------------------------------------------- |
+| `nothing-docs dev`     | Serves the site with live reload (port 5173).                   |
+| `nothing-docs build`   | Prerenders the site into `--out` (default `dist/site`).         |
+| `nothing-docs preview` | Serves the built site under its base (port 4173).               |
+| `nothing-docs i18n`    | Lists the pages not translated yet, and the stale translations. |
 
 Every command takes `--root <dir>` (the folder holding `docs.config.ts`) and `--port <n>`; `build` and `preview`
-take `--out <dir>`.
+take `--out <dir>`, `i18n` takes `--strict`.

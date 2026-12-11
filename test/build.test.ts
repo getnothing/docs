@@ -358,6 +358,6 @@ describe('cli', () => {
   test('an unknown command prints the usage and exits 1', async () => {
     const result = await run(process.execPath, [CLI, 'nope']).catch((error: unknown) => error);
     expect(result).toMatchObject({ code: 1 });
-    expect(String((result as { stderr: string }).stderr)).toContain('Usage: nothing-docs <dev|build|preview>');
+    expect(String((result as { stderr: string }).stderr)).toContain('Usage: nothing-docs <dev|build|preview|i18n>');
   });
 });

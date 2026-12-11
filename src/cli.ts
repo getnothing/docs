@@ -4,16 +4,19 @@ import { parseArgs } from 'node:util';
 import { build } from './node/build.ts';
 import { dev } from './node/dev.ts';
 import { preview } from './node/preview.ts';
+import { translations } from './node/translations.ts';
 
-const USAGE = `Usage: nothing-docs <dev|build|preview> [--root <dir>] [--out <dir>] [--port <n>]
+const USAGE = `Usage: nothing-docs <dev|build|preview|i18n> [--root <dir>] [--out <dir>] [--port <n>] [--strict]
 
   dev       serve the site with live reload
   build     prerender the site into --out (default dist/site)
   preview   serve the built site
+  i18n      list the pages each language has not translated, and the translations older than their original
 
   --root    the folder holding docs.config.ts (default: the current folder)
   --out     the output folder, relative to the root
-  --port    the port of dev and preview`;
+  --port    the port of dev and preview
+  --strict  i18n exits with 1 when it lists a page (default: 0, a warning)`;
 
 async function main(argv: string[]): Promise<number> {
   const { positionals, values } = parseArgs({
@@ -23,6 +26,7 @@ async function main(argv: string[]): Promise<number> {
       root: { type: 'string', default: '.' },
       out: { type: 'string' },
       port: { type: 'string' },
+      strict: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -51,6 +55,8 @@ async function main(argv: string[]): Promise<number> {
       for (const warning of result.warnings) console.warn(`warning: ${warning}`);
       return 0;
     }
+    case 'i18n':
+      return translations({ root: values.root, strict: values.strict });
     case 'preview': {
       const server = await preview({
         root: values.root,

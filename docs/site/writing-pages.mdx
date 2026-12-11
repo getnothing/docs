@@ -161,3 +161,19 @@ docs/site/
 
 The header lists the languages as links to the current page in each. Nothing redirects on the reader's language: the
 choice is only remembered to offer, on `/`, the home in the language they picked.
+
+### What is left to translate
+
+```sh
+pnpm nothing-docs i18n
+```
+
+Lists, for each language, the pages it has not translated and the stale ones: translations whose original changed
+after them, by the date of each file's last commit. A generated page compares the files of its `editPath`.
+
+It only warns: it exits with 0, or with 1 under `--strict`. Under GitHub Actions it also writes one warning per page
+and a summary of the run; the shared CI workflow runs it on every pull request of a project with a site. It needs the
+repository's history: in a shallow clone it lists the untranslated pages only.
+
+The getnothing sites share one [translation glossary](https://github.com/getnothing/docs/blob/main/docs/i18n-glossary.md):
+register, words, typography.
