@@ -5,6 +5,7 @@ import { DocPage } from './DocPage.tsx';
 import { Header } from './Header.tsx';
 import { Home } from './Home.tsx';
 import { NotFound } from './NotFound.tsx';
+import type { FeatureIcons } from './page-module.ts';
 import { Sidebar } from './Sidebar.tsx';
 import { NOT_FOUND, type SiteData } from './site-data.ts';
 
@@ -16,15 +17,17 @@ export interface AppProps {
   Page: ComponentType<any>;
   pageProps: object;
   toc: TocItem[];
+  /** Icons of the home features, by name. */
+  icons?: FeatureIcons | undefined;
 }
 
 /** The whole page: skip link, header, sidebar, main content and footer. */
-export function App({ site, route, Page, pageProps, toc }: AppProps) {
+export function App({ site, route, Page, pageProps, toc, icons }: AppProps) {
   const page = site.pages.find((entry) => entry.route === route) ?? NOT_FOUND;
   const content = () => {
     if (page.kind === 'home')
       return (
-        <Home site={site}>
+        <Home site={site} icons={icons}>
           <Page {...pageProps} />
         </Home>
       );

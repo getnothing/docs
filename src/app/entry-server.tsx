@@ -1,4 +1,5 @@
 import { prerenderToNodeStream } from 'react-dom/static';
+import { icons } from 'virtual:nothing-docs/icons';
 import { routes } from 'virtual:nothing-docs/routes';
 import site from 'virtual:nothing-docs/site';
 
@@ -28,7 +29,7 @@ export async function render(requested: string): Promise<RenderResult> {
   const module: PageModule = load ? await load() : { default: () => null };
   const toc = module.toc ?? [];
   const { prelude } = await prerenderToNodeStream(
-    <App site={site} route={route} Page={module.default} pageProps={{}} toc={toc} />,
+    <App site={site} route={route} Page={module.default} pageProps={{}} toc={toc} icons={icons} />,
   );
   let html = '';
   for await (const chunk of prelude) html += String(chunk);

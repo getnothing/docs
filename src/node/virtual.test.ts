@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -6,10 +6,10 @@ import { resolveConfig } from '../config/resolve.ts';
 import type { DocsConfig } from '../config/types.ts';
 import { collectPages } from '../content/routes.ts';
 import { buildSidebar } from '../content/sidebar.ts';
-import { generatedPageModule, routesModule, siteDataFor, stylesModule } from './virtual.ts';
+import { generatedPageModule, iconsModule, routesModule, siteDataFor, stylesModule } from './virtual.ts';
 
 async function fixture(extra: Partial<DocsConfig> = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'nothing-docs-virtual-'));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'nothing-docs-virtual-')));
   const files: Record<string, string> = {
     'docs/getting-started.mdx': '# Getting started\n',
     'docs/guides/setup.md': '# Setup\n',
@@ -112,5 +112,32 @@ describe('stylesModule', () => {
     expect(source).toContain("import '@getnothing/ui/styles.css';");
     expect(source).toContain("import '@getnothing/ui/themes/editorial.css';");
     expect(source).toMatch(/import '[^']*styles\/docs\.css';/);
+  });
+});
+
+describe('iconsModule', () => {
+  const metadata = [
+    { name: 'file-text', componentName: 'FileTextIcon' },
+    { name: 'lightning', componentName: 'LightningIcon' },
+  ];
+
+  test('imports only the icons the features name', async () => {
+    const { config } = await fixture({
+      home: {
+        features: [
+          { title: 'A', description: 'a', icon: 'file-text' },
+          { title: 'B', description: 'b' },
+        ],
+      },
+    });
+    expect(iconsModule(config, metadata)).toBe(
+      'import { FileTextIcon } from \'@getnothing/icons\';\nexport const icons = { "file-text": FileTextIcon };\n',
+    );
+  });
+
+  test('fails on an unknown icon', async () => {
+    // @ts-expect-error -- not an icon name
+    const { config } = await fixture({ home: { features: [{ title: 'A', description: 'a', icon: 'nope' }] } });
+    expect(() => iconsModule(config, metadata)).toThrow(/unknown icon "nope"/);
   });
 });

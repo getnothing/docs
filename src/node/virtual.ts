@@ -5,6 +5,7 @@ import { join, relative, resolve } from 'node:path';
 import type { Plugin, ViteDevServer } from 'vite';
 
 import type { SiteData } from '../app/site-data.ts';
+import { ConfigError } from '../config/resolve.ts';
 import type { GeneratedPage, ProjectId, ResolvedConfig } from '../config/types.ts';
 import type { SidebarNode } from '../content/navigation.ts';
 import { collectPages, type PageEntry } from '../content/routes.ts';
@@ -112,17 +113,45 @@ export function stylesModule(config: ResolvedConfig): string {
   ].join('\n');
 }
 
-async function readIconCount(): Promise<number> {
+async function readIconMetadata(): Promise<Array<{ name: string; componentName: string }>> {
   const require = createRequire(import.meta.url);
   const metadata: unknown = JSON.parse(await readFile(require.resolve('@getnothing/icons/metadata.json'), 'utf8'));
-  return Array.isArray(metadata) ? metadata.length : 0;
+  if (!Array.isArray(metadata)) return [];
+  const items: unknown[] = metadata;
+  return items.filter(
+    (icon): icon is { name: string; componentName: string } =>
+      typeof icon === 'object' &&
+      icon !== null &&
+      'name' in icon &&
+      'componentName' in icon &&
+      typeof icon.name === 'string' &&
+      typeof icon.componentName === 'string',
+  );
+}
+
+/**
+ * `export const icons = { name: Component }` for the icons the home features name, imported statically: only those
+ * reach the bundle. An unknown name fails the build.
+ */
+export function iconsModule(config: ResolvedConfig, metadata: Array<{ name: string; componentName: string }>): string {
+  const byName = new Map(metadata.map((icon) => [icon.name, icon.componentName]));
+  const names = [...new Set((config.home?.features ?? []).flatMap((feature) => (feature.icon ? [feature.icon] : [])))];
+  const unknown = names.filter((name) => !byName.has(name));
+  if (unknown.length > 0)
+    throw new ConfigError(`home.features: unknown icon ${unknown.map((name) => `"${name}"`).join(', ')}`);
+  const components = names.map((name) => byName.get(name) ?? '');
+  return [
+    components.length > 0 ? `import { ${components.join(', ')} } from '@getnothing/icons';` : '',
+    `export const icons = { ${names.map((name, index) => `${JSON.stringify(name)}: ${components[index]}`).join(', ')} };`,
+    '',
+  ].join('\n');
 }
 
 interface State {
   pages: PageEntry[];
   sidebar: SidebarNode[];
   versions: Partial<Record<ProjectId, string>>;
-  iconCount: number;
+  icons: Array<{ name: string; componentName: string }>;
 }
 
 /**
@@ -138,11 +167,11 @@ export function nothingDocsPlugin(config: ResolvedConfig, routesByFile = new Map
     for (const page of pages) {
       if (page.file && (page.kind === 'content' || page.kind === 'changelog')) routesByFile.set(page.file, page.route);
     }
-    const [versions, iconCount] = await Promise.all([
+    const [versions, icons] = await Promise.all([
       readProjectVersions(findMonorepoRoot(config.root)),
-      readIconCount(),
+      readIconMetadata(),
     ]);
-    return { pages, sidebar: buildSidebar(pages, config.sidebar), versions, iconCount };
+    return { pages, sidebar: buildSidebar(pages, config.sidebar), versions, icons };
   };
   const current = () => (state ??= compute());
 
@@ -170,9 +199,10 @@ export function nothingDocsPlugin(config: ResolvedConfig, routesByFile = new Map
       const name = id.slice(RESOLVED.length);
       if (name === 'styles') return stylesModule(config);
       if (name === 'empty') return 'export default function Empty() { return null; }\n';
-      const { pages, sidebar, versions, iconCount } = await current();
+      const { pages, sidebar, versions, icons } = await current();
+      if (name === 'icons') return iconsModule(config, icons);
       if (name === 'site')
-        return `export default ${JSON.stringify(siteDataFor(config, pages, sidebar, versions, iconCount))};\n`;
+        return `export default ${JSON.stringify(siteDataFor(config, pages, sidebar, versions, icons.length))};\n`;
       if (name === 'routes') return routesModule(config, pages);
       if (name.startsWith('page/')) {
         const generated = pages.filter((page) => page.kind === 'generated')[Number(name.slice('page/'.length))];

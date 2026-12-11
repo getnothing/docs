@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, realpathSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -28,10 +28,12 @@ async function readVersion(root: string, version: DocsConfig['version']): Promis
 
 /** Validates a config against the repository at `root` and fills in every default. */
 export async function resolveConfig(
-  root: string,
+  rootPath: string,
   config: DocsConfig,
   env: { PAGES_BASE_PATH?: string } = process.env,
 ): Promise<ResolvedConfig> {
+  // Vite reports files by their real path: a symlinked root (macOS /var → /private/var) must match it.
+  const root = existsSync(rootPath) ? realpathSync(resolve(rootPath)) : resolve(rootPath);
   if (!/^[\w.-]+\/[\w.-]+$/.test(config.repo)) {
     throw new ConfigError(`repo must be "owner/name", got "${config.repo}"`);
   }

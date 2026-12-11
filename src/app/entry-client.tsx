@@ -1,5 +1,6 @@
 import 'virtual:nothing-docs/styles';
 import { hydrateRoot } from 'react-dom/client';
+import { icons } from 'virtual:nothing-docs/icons';
 import { routes } from 'virtual:nothing-docs/routes';
 import site from 'virtual:nothing-docs/site';
 
@@ -21,7 +22,10 @@ async function start() {
   const load = routes[route];
   if (!root || !load) return;
   const module = await load();
-  hydrateRoot(root, <App site={site} route={route} Page={module.default} pageProps={{}} toc={module.toc ?? []} />);
+  hydrateRoot(
+    root,
+    <App site={site} route={route} Page={module.default} pageProps={{}} toc={module.toc ?? []} icons={icons} />,
+  );
 }
 
 void start();

@@ -227,6 +227,14 @@ describe('home', () => {
     expect(screen.getByRole('heading', { name: 'Accessible' })).toBeInTheDocument();
   });
 
+  test('draws feature icons from the icons the build resolved', () => {
+    const Wheelchair = () => <svg data-testid="wheelchair" />;
+    render(
+      <App site={siteData()} route="/" Page={Content} pageProps={{}} toc={TOC} icons={{ wheelchair: Wheelchair }} />,
+    );
+    expect(screen.getByTestId('wheelchair').closest('li')).toHaveTextContent('Accessible');
+  });
+
   test('lists every project grouped on the org landing', () => {
     renderApp('/', siteData({ project: 'website', home: { projectGrid: true } }));
     for (const group of ['Libraries', 'Tools', 'Apps'])

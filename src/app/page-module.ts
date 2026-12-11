@@ -10,3 +10,6 @@ export interface PageModule {
 }
 
 export type Routes = Record<string, () => Promise<PageModule>>;
+
+/** Icons named by `home.features[].icon`, resolved at build time (`virtual:nothing-docs/icons`). */
+export type FeatureIcons = Record<string, ComponentType<{ className?: string; 'aria-hidden'?: boolean }>>;

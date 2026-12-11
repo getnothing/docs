@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -20,7 +20,7 @@ describe('fileToRoute', () => {
 });
 
 function site(files: Record<string, string>, extra: Partial<DocsConfig> = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'nothing-docs-'));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'nothing-docs-')));
   mkdirSync(join(root, 'docs'));
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });

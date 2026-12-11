@@ -1,17 +1,25 @@
-import { Icon } from '@getnothing/icons/dynamic';
 import { Badge, Button } from '@getnothing/ui';
 import type { ReactNode } from 'react';
 
 import { CodeBlock } from '../components/code-block.tsx';
 import { PROJECTS, projectDescription, type Project } from '../projects.ts';
 import { withBase } from '../url.ts';
+import type { FeatureIcons } from './page-module.ts';
 import { projectVersion } from './ProjectSwitcher.tsx';
 import type { SiteData } from './site-data.ts';
 
 const GROUPS: Array<Project['group']> = ['Libraries', 'Tools', 'Apps'];
 
 /** The home page from config: hero, install command, actions, features, the demo (`children`) and the project grid. */
-export function Home({ site, children }: { site: SiteData; children?: ReactNode }) {
+export function Home({
+  site,
+  icons = {},
+  children,
+}: {
+  site: SiteData;
+  icons?: FeatureIcons | undefined;
+  children?: ReactNode;
+}) {
   const { config } = site;
   const home = config.home ?? {};
   return (
@@ -45,13 +53,16 @@ export function Home({ site, children }: { site: SiteData; children?: ReactNode 
       {children}
       {home.features && home.features.length > 0 && (
         <ul className="nd-features">
-          {home.features.map((feature) => (
-            <li key={feature.title}>
-              {feature.icon && <Icon name={feature.icon} className="nd-feature-icon" aria-hidden />}
-              <h2>{feature.title}</h2>
-              <p>{feature.description}</p>
-            </li>
-          ))}
+          {home.features.map((feature) => {
+            const FeatureIcon = feature.icon ? icons[feature.icon] : undefined;
+            return (
+              <li key={feature.title}>
+                {FeatureIcon && <FeatureIcon className="nd-feature-icon" aria-hidden />}
+                <h2>{feature.title}</h2>
+                <p>{feature.description}</p>
+              </li>
+            );
+          })}
         </ul>
       )}
       {home.projectGrid && <ProjectGrid site={site} />}

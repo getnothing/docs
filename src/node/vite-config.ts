@@ -2,12 +2,20 @@ import { join } from 'node:path';
 
 import mdx from '@mdx-js/rollup';
 import react from '@vitejs/plugin-react';
-import type { InlineConfig, PluginOption } from 'vite';
+import type { BuildEnvironmentOptions, InlineConfig, PluginOption } from 'vite';
 
 import type { ResolvedConfig } from '../config/types.ts';
 import { mdxOptions } from '../markdown/pipeline.ts';
 import { packageFile } from './paths.ts';
 import { nothingDocsPlugin } from './virtual.ts';
+
+// `'use client'` directives of bundled packages mean nothing to a static build.
+type Onwarn = NonNullable<NonNullable<BuildEnvironmentOptions['rollupOptions']>['onwarn']>;
+// and icons that are both in the dynamic loader map and imported directly are expected.
+const QUIET = new Set(['MODULE_LEVEL_DIRECTIVE', 'INEFFECTIVE_DYNAMIC_IMPORT']);
+const onwarn: Onwarn = (warning, warn) => {
+  if (!warning.code || !QUIET.has(warning.code)) warn(warning);
+};
 
 /** Where builds put their intermediate client and server bundles. */
 export function workDir(config: ResolvedConfig): string {
@@ -28,6 +36,7 @@ export function createViteConfig(config: ResolvedConfig, mode: 'dev' | 'client' 
     base: config.base,
     appType: 'custom',
     logLevel: mode === 'dev' ? 'info' : 'warn',
+    publicDir: false,
     plugins,
     resolve: {
       dedupe: ['react', 'react-dom'],
@@ -42,14 +51,21 @@ export function createViteConfig(config: ResolvedConfig, mode: 'dev' | 'client' 
         outDir: join(workDir(config), 'client'),
         emptyOutDir: true,
         manifest: true,
-        rollupOptions: { input: packageFile('app/entry-client') },
+        rollupOptions: { input: packageFile('app/entry-client'), onwarn },
       },
     };
   }
   if (mode === 'ssr') {
     return {
       ...base,
-      build: { outDir: join(workDir(config), 'server'), emptyOutDir: true, ssr: packageFile('app/entry-server') },
+      // Everything is bundled: the site's root need not depend on what @getnothing/docs imports.
+      ssr: { noExternal: true },
+      build: {
+        outDir: join(workDir(config), 'server'),
+        emptyOutDir: true,
+        ssr: packageFile('app/entry-server'),
+        rollupOptions: { output: { entryFileNames: 'entry-server.js' }, onwarn },
+      },
     };
   }
   return base;

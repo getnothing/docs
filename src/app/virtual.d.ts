@@ -8,3 +8,7 @@ declare module 'virtual:nothing-docs/routes' {
 }
 
 declare module 'virtual:nothing-docs/styles' {}
+
+declare module 'virtual:nothing-docs/icons' {
+  export const icons: import('./page-module.ts').FeatureIcons;
+}

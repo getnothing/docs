@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -8,7 +8,7 @@ import { ConfigError, resolveConfig } from './resolve.ts';
 import type { DocsConfig } from './types.ts';
 
 function tempRoot(): string {
-  const root = mkdtempSync(join(tmpdir(), 'nothing-docs-'));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'nothing-docs-')));
   mkdirSync(join(root, 'docs'));
   writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'x', version: '1.2.3' }));
   return root;
@@ -23,6 +23,20 @@ describe('defineConfig', () => {
 });
 
 describe('resolveConfig', () => {
+  test('resolves the root through symlinks, as Vite sees files', async () => {
+    const real = mkdtempSync(join(tmpdir(), 'nothing-docs-real-'));
+    mkdirSync(join(real, 'docs'));
+    const link = join(mkdtempSync(join(tmpdir(), 'nothing-docs-link-')), 'site');
+    symlinkSync(real, link);
+    const resolved = await resolveConfig(
+      link,
+      { project: 'docs', title: 'T', tagline: 'T', repo: 'getnothing/docs' },
+      {},
+    );
+    expect(resolved.root).toBe(realpathSync(real));
+    expect(resolved.contentDir).toBe(join(realpathSync(real), 'docs'));
+  });
+
   test('applies the defaults', async () => {
     const root = tempRoot();
     const config = await resolveConfig(root, base, {});
