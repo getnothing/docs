@@ -106,12 +106,18 @@ describe('siteDataFor', () => {
 });
 
 describe('stylesModule', () => {
-  test('imports the ui styles, the theme and the docs styles', async () => {
+  test('imports the ui styles, the theme and the docs styles, resolved from this package', async () => {
     const { config } = await fixture({ theme: 'editorial' });
     const source = stylesModule(config);
-    expect(source).toContain("import '@getnothing/ui/styles.css';");
-    expect(source).toContain("import '@getnothing/ui/themes/editorial.css';");
-    expect(source).toMatch(/import '[^']*styles\/docs\.css';/);
+    expect(source).toMatch(/import '\/[^']*\/ui\/dist\/styles\.css';/);
+    expect(source).toMatch(/import '\/[^']*\/ui\/dist\/themes\/editorial\.css';/);
+    expect(source).toMatch(/import '\/[^']*styles\/docs\.css';/);
+    expect(source).not.toContain('recursive');
+  });
+
+  test('loads Recursive for the site theme', async () => {
+    const { config } = await fixture();
+    expect(stylesModule(config)).toMatch(/import '\/[^']*@fontsource-variable\/recursive\/full\.css';/);
   });
 });
 
@@ -130,8 +136,8 @@ describe('iconsModule', () => {
         ],
       },
     });
-    expect(iconsModule(config, metadata)).toBe(
-      'import { FileTextIcon } from \'@getnothing/icons\';\nexport const icons = { "file-text": FileTextIcon };\n',
+    expect(iconsModule(config, metadata)).toMatch(
+      /^import \{ FileTextIcon \} from '\/[^']*\/icons\/dist\/index\.js';\nexport const icons = \{ "file-text": FileTextIcon \};\n$/,
     );
   });
 

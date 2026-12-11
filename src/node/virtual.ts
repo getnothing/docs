@@ -103,18 +103,25 @@ export function generatedPageModule(page: GeneratedPage, root: string): string {
   ].join('\n');
 }
 
-/** The stylesheets: ui (tokens, base, components), the configured theme, then the docs shell. */
+// Virtual modules have no importer on disk: what they import is resolved from this package, never from the site's
+// root, which under pnpm need not depend on ui, icons or the font.
+const require = createRequire(import.meta.url);
+
+/** The stylesheets: the theme's font, ui (tokens, base, components), the theme, then the docs shell. */
 export function stylesModule(config: ResolvedConfig): string {
   return [
-    `import '@getnothing/ui/styles.css';`,
-    `import '@getnothing/ui/themes/${config.theme}.css';`,
+    // The site theme is set in Recursive (its MONO axis for code); other themes name system or local fonts.
+    config.theme === 'site' ? `import '${require.resolve('@fontsource-variable/recursive/full.css')}';` : '',
+    `import '${require.resolve('@getnothing/ui/styles.css')}';`,
+    `import '${require.resolve(`@getnothing/ui/themes/${config.theme}.css`)}';`,
     `import '${packageFile('styles/docs.css')}';`,
     '',
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 async function readIconMetadata(): Promise<Array<{ name: string; componentName: string }>> {
-  const require = createRequire(import.meta.url);
   const metadata: unknown = JSON.parse(await readFile(require.resolve('@getnothing/icons/metadata.json'), 'utf8'));
   if (!Array.isArray(metadata)) return [];
   const items: unknown[] = metadata;
@@ -141,7 +148,7 @@ export function iconsModule(config: ResolvedConfig, metadata: Array<{ name: stri
     throw new ConfigError(`home.features: unknown icon ${unknown.map((name) => `"${name}"`).join(', ')}`);
   const components = names.map((name) => byName.get(name) ?? '');
   return [
-    components.length > 0 ? `import { ${components.join(', ')} } from '@getnothing/icons';` : '',
+    components.length > 0 ? `import { ${components.join(', ')} } from '${require.resolve('@getnothing/icons')}';` : '',
     `export const icons = { ${names.map((name, index) => `${JSON.stringify(name)}: ${components[index]}`).join(', ')} };`,
     '',
   ].join('\n');

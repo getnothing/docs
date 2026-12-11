@@ -3,12 +3,19 @@
 @layer nothing.docs {
   :root {
     --nd-header-height: 3.5rem;
-    --nd-sidebar-width: 16rem;
-    --nd-toc-width: 14rem;
-    --nd-measure: min(72ch, 100%);
+    --nd-sidebar-width: 15.5rem;
+    --nd-toc-width: 13rem;
+    --nd-measure: min(68ch, 100%);
     --nd-gutter: var(--nt-space-6);
     --nd-radius: var(--nt-radius-surface);
     scroll-padding-top: calc(var(--nd-header-height) + var(--nt-space-4));
+  }
+
+  .nd-app,
+  .nd-app *,
+  .nd-app *::before,
+  .nd-app *::after {
+    box-sizing: border-box;
   }
 
   body {
@@ -73,8 +80,7 @@
     z-index: var(--nt-z-sticky);
     top: 0;
     border-bottom: var(--nt-border-width) solid var(--nt-border);
-    background: color-mix(in oklab, var(--nt-background) 86%, transparent);
-    backdrop-filter: blur(12px) saturate(1.4);
+    background: var(--nt-background);
   }
 
   .nd-header-inner {
@@ -91,18 +97,11 @@
     gap: var(--nt-space-2);
     color: var(--nt-text) !important;
     font-family: var(--nt-font-family-display);
-    font-weight: var(--nt-weight-bold);
-    letter-spacing: var(--nt-heading-letter-spacing);
+    font-size: var(--nt-text-lg);
+    font-weight: 780;
+    letter-spacing: -0.04em;
     text-decoration: none;
     white-space: nowrap;
-  }
-
-  .nd-brand-mark {
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: var(--nt-radius-full);
-    background: var(--nt-primary);
-    box-shadow: 0 0 0 3px var(--nt-primary-soft);
   }
 
   .nd-switcher-trigger {
@@ -112,9 +111,30 @@
   }
 
   .nd-header-nav {
+    display: none;
     min-width: 0;
     margin-inline-start: var(--nt-space-4);
-    overflow-x: auto;
+  }
+
+  @media (min-width: 48rem) {
+    .nd-header-nav {
+      display: block;
+    }
+
+    .nd-menu[data-nav-only] {
+      display: none !important;
+    }
+  }
+
+  .nd-mobile-nav .nd-header-nav {
+    display: block;
+    margin: 0 0 var(--nt-space-4);
+    padding-bottom: var(--nt-space-4);
+    border-bottom: var(--nt-border-width) solid var(--nt-border);
+  }
+
+  .nd-mobile-nav .nd-header-nav ul {
+    flex-direction: column;
   }
 
   .nd-header-nav ul {
@@ -147,6 +167,18 @@
     align-items: center;
     gap: var(--nt-space-1);
     margin-inline-start: auto;
+  }
+
+  /* Phones: the repository link moves to the drawer and the footer. */
+  @media (max-width: 30rem) {
+    .nd-header-inner {
+      gap: var(--nt-space-1);
+      padding-inline: var(--nt-space-3);
+    }
+
+    .nd-header-actions .nd-repo-link {
+      display: none;
+    }
   }
 
   /* ------------------------------------------------------------------------------------------------- Project switcher */
@@ -234,7 +266,12 @@
       top: var(--nd-header-height);
       display: block;
       height: calc(100dvh - var(--nd-header-height));
-      border-inline-end: var(--nt-border-width) solid var(--nt-border);
+    }
+
+    /* The docs shell: the content sits on a sheet that runs to the right edge (DESIGN.md, Shells). */
+    .nd-body[data-sidebar] > .nd-main {
+      border-inline-start: var(--nt-border-width) solid var(--nt-border);
+      border-start-start-radius: 9px;
     }
 
     .nd-sidebar-column > .nd-sidebar {
@@ -345,6 +382,10 @@
     min-width: 0;
   }
 
+  .nd-body[data-sidebar] > .nd-main {
+    background: var(--nt-surface-raised);
+  }
+
   .nd-doc {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -362,7 +403,7 @@
     display: none;
   }
 
-  @media (min-width: 80rem) {
+  @media (min-width: 75rem) {
     .nd-doc:has(> .nd-toc-column) {
       grid-template-columns: minmax(0, 1fr) var(--nd-toc-width);
     }
@@ -559,7 +600,7 @@
     overflow-x: auto;
     border: var(--nt-border-width) solid var(--nt-border);
     border-radius: var(--nd-radius);
-    background: var(--nt-surface-subtle);
+    background: var(--nt-surface-raised);
     font-family: var(--nt-font-family-mono);
     font-size: var(--nt-text-sm);
     line-height: var(--nt-leading-normal);
@@ -620,8 +661,7 @@
     --nd-callout-text: var(--nt-info-text);
     margin-block: 0 var(--nt-space-4);
     padding: var(--nt-space-3) var(--nt-space-4);
-    border: var(--nt-border-width) solid color-mix(in oklab, var(--nd-callout-accent) 30%, transparent);
-    border-inline-start: 3px solid var(--nd-callout-accent);
+    border: var(--nt-border-width) solid color-mix(in oklab, var(--nd-callout-accent) 35%, transparent);
     border-radius: var(--nd-radius);
     background: var(--nd-callout-soft);
   }
@@ -692,7 +732,7 @@
     place-items: center;
     border-radius: var(--nt-radius-full);
     background: var(--nt-surface-muted);
-    box-shadow: 0 0 0 4px var(--nt-background);
+    box-shadow: 0 0 0 4px var(--nt-surface-raised);
     content: counter(nd-step);
     font-size: var(--nt-text-xs);
     font-weight: var(--nt-weight-semibold);
@@ -731,28 +771,23 @@
   }
 
   .nd-prev-next {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-    gap: var(--nt-space-3);
-    margin-top: var(--nt-space-6);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--nt-space-4);
+    margin-top: var(--nt-space-8);
+    padding-top: var(--nt-space-6);
+    border-top: var(--nt-border-width) solid var(--nt-border);
   }
 
   .nd-prev-next a {
     display: grid;
-    gap: var(--nt-space-1);
-    padding: var(--nt-space-3) var(--nt-space-4);
-    border: var(--nt-border-width) solid var(--nt-border);
-    border-radius: var(--nd-radius);
+    gap: var(--nt-space-0-5);
     text-decoration: none;
-    transition: border-color var(--nt-duration-fast) var(--nt-ease-standard);
-  }
-
-  .nd-prev-next a:hover {
-    border-color: var(--nt-primary-border);
   }
 
   .nd-prev-next a[data-dir='next'] {
-    grid-column: -2;
+    margin-inline-start: auto;
     text-align: end;
   }
 
@@ -769,8 +804,12 @@
   }
 
   .nd-prev-next-title {
-    color: var(--nt-text);
     font-weight: var(--nt-weight-semibold);
+  }
+
+  .nd-prev-next a:hover .nd-prev-next-title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   /* ------------------------------------------------------------------------------------------------- Home */
@@ -819,7 +858,7 @@
   .nd-features,
   .nd-projects ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
     gap: var(--nt-space-4);
     margin: 0 0 var(--nt-space-16);
     padding: 0;
@@ -903,6 +942,8 @@
     gap: var(--nt-space-3);
     margin: var(--nt-space-24) auto;
     padding-inline: var(--nd-gutter);
+    justify-items: center;
+    text-align: center;
   }
 
   .nd-not-found h1,
@@ -921,7 +962,6 @@
     border-top: var(--nt-border-width) solid var(--nt-border);
     color: var(--nt-text-subtle);
     font-size: var(--nt-text-sm);
-    text-align: center;
   }
 
   .nd-footer p {
@@ -980,6 +1020,7 @@
     left: var(--nt-space-6);
     width: var(--nt-icon-size-md);
     height: var(--nt-icon-size-md);
+    z-index: 1;
     color: var(--nt-text-subtle);
     pointer-events: none;
     translate: 0 -50%;
@@ -1083,7 +1124,6 @@
       color: MarkText;
     }
 
-    .nd-brand-mark,
     .nd-steps > li::before {
       forced-color-adjust: none;
       background: CanvasText;
