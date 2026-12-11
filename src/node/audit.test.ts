@@ -25,4 +25,9 @@ describe('auditPage', () => {
       '/a/: a link without a name (/c/)',
     ]);
   });
+
+  test("a navigation link is named by its page's title, even a page called Link", () => {
+    const html = '<nav><a href="/components/link/">Link</a></nav><h1>A</h1><p><a href="/b/">here</a></p>';
+    expect(auditPage('/a/', html)).toEqual(['/a/: a link named "here" (/b/); say where it goes']);
+  });
 });

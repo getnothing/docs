@@ -4,10 +4,13 @@ import { fromHtml } from 'hast-util-from-html';
 /** Link names that say nothing about where the link goes. */
 const VAGUE = new Set(['click here', 'here', 'read more', 'more', 'link', 'this', 'this page', 'learn more']);
 
-function walk(nodes: Array<Root | RootContent>, visit: (node: Element) => void) {
+/** Visits every element, saying whether it sits in a `<nav>`. */
+function walk(nodes: Array<Root | RootContent>, visit: (node: Element, inNav: boolean) => void, inNav = false) {
   for (const node of nodes) {
-    if (node.type === 'element') visit(node);
-    if (node.type === 'element' || node.type === 'root') walk(node.children, visit);
+    if (node.type === 'element') {
+      visit(node, inNav);
+      walk(node.children, visit, inNav || node.tagName === 'nav');
+    } else if (node.type === 'root') walk(node.children, visit, inNav);
   }
 }
 
@@ -40,7 +43,7 @@ export function auditPage(route: string, html: string): string[] {
   const problems: string[] = [];
   let h1 = 0;
   let level = 0;
-  walk([fromHtml(html, { fragment: true })], (node) => {
+  walk([fromHtml(html, { fragment: true })], (node, inNav) => {
     const heading = /^h([1-6])$/.exec(node.tagName);
     if (heading) {
       const depth = Number(heading[1]);
@@ -54,7 +57,8 @@ export function auditPage(route: string, html: string): string[] {
     } else if (node.tagName === 'a' && node.properties.href !== undefined) {
       const text = name(node);
       if (text === '') problems.push(`${route}: a link without a name (${String(node.properties.href)})`);
-      else if (VAGUE.has(text.toLowerCase())) {
+      // A navigation link is named by its page's title: a component called "Link" is not a vague name.
+      else if (!inNav && VAGUE.has(text.toLowerCase())) {
         problems.push(`${route}: a link named "${text}" (${String(node.properties.href)}); say where it goes`);
       }
     }
