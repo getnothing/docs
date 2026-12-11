@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.2.3
+
+### Patch Changes
+
+- 992b5f8: Export the project list, their colours and the contrast helpers, for site demos such as the org landing's switchboard.
+
 ## 0.2.2
 
 ### Patch Changes
