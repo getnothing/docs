@@ -1,5 +1,11 @@
 # @getnothing/docs
 
+## 0.2.2
+
+### Patch Changes
+
+- d8a013e: Keep the search button named on phones, stop a long install command from widening the hero, and label each options table on the configuration page. The docs site's home runs a docs.config console.
+
 ## 0.2.1
 
 ### Patch Changes
