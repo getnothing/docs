@@ -94,39 +94,45 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   const known = [...pages.map((page) => routeFile(page.route)), 'sitemap.xml', 'search-index.json', '.nojekyll'];
   collisions(statics, config.llms ? [...known, 'llms.txt'] : known);
 
-  await viteBuild(createViteConfig(config, 'client'));
-  await viteBuild(createViteConfig(config, 'ssr'));
   const work = workDir(config);
+  // A fresh folder per build: Node caches imported modules by URL, so a second build in the same process (or into a
+  // shared node_modules) would otherwise get the first build's server entry, and with it a second React.
+  const serverDir = join(work, `server-${process.pid}-${Date.now()}`);
+  await viteBuild(createViteConfig(config, 'client'));
+  await viteBuild(createViteConfig(config, 'ssr', { serverDir }));
   const manifestFile = join(work, 'client', '.vite', 'manifest.json');
   const manifest: unknown = JSON.parse(readFileSync(manifestFile, 'utf8'));
   if (!isManifest(manifest)) throw new Error(`${manifestFile} is not a Vite manifest`);
   const assets = entryAssets(manifest, config.base);
-  const server = await loadServerEntry(join(work, 'server', 'entry-server.js'));
-
   const output = new Map<string, string>();
   const rendered: Array<{ route: string; html: string }> = [];
   const documents: SearchDocument[] = [];
-  for (const route of server.routeList) {
-    const result = await server.render(route);
-    const html = shell({
-      lang: 'en',
-      title: result.title,
-      description: result.description,
-      base: config.base,
-      theme: config.theme,
-      accent: config.accent,
-      css: assets.css,
-      preload: assets.preload,
-      entry: assets.entry,
-      route: result.route,
-      body: result.html,
-    });
-    output.set(routeFile(route), html);
-    rendered.push({ route, html });
-    const page = byRoute.get(route);
-    if (page && isListed(page) && result.status === 200) {
-      documents.push(...documentsFromHtml({ route, title: page.title }, result.html));
+  try {
+    const server = await loadServerEntry(join(serverDir, 'entry-server.js'));
+    for (const route of server.routeList) {
+      const result = await server.render(route);
+      const html = shell({
+        lang: 'en',
+        title: result.title,
+        description: result.description,
+        base: config.base,
+        theme: config.theme,
+        accent: config.accent,
+        css: assets.css,
+        preload: assets.preload,
+        entry: assets.entry,
+        route: result.route,
+        body: result.html,
+      });
+      output.set(routeFile(route), html);
+      rendered.push({ route, html });
+      const page = byRoute.get(route);
+      if (page && isListed(page) && result.status === 200) {
+        documents.push(...documentsFromHtml({ route, title: page.title }, result.html));
+      }
     }
+  } finally {
+    rmSync(serverDir, { recursive: true, force: true });
   }
 
   const listed = pages.filter(isListed);
@@ -164,5 +170,5 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   for (const [path, source] of clientFiles) write(path, (file) => cpSync(source, file));
   for (const [path, source] of statics) write(path, (file) => cpSync(source, file));
 
-  return { outDir, routes: server.routeList, warnings: [] };
+  return { outDir, routes: rendered.map((page) => page.route), warnings: [] };
 }

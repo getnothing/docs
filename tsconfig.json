@@ -1,7 +1,10 @@
 {
   "extends": "@getnothing/typescript/react.json",
   "compilerOptions": {
-    "types": ["node", "vitest/globals"]
+    "types": ["node", "vitest/globals"],
+    "paths": {
+      "@getnothing/docs": ["./src/index.ts"]
+    }
   },
   "include": ["src", "test", "vitest.config.ts", "vitest.setup.ts", "vitest.browser.config.ts", "docs.config.ts"]
 }

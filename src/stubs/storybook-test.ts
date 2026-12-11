@@ -19,8 +19,11 @@ function playOnly(..._args: unknown[]): never {
   throw new Error(PLAY_ONLY);
 }
 
+const queries: Record<string, (...args: unknown[]) => never> = new Proxy({}, { get: () => playOnly });
+
 export const expect = playOnly;
-export const within = playOnly;
+/** Stories often bind `within(document.body)` at module load; only the queries, used by play functions, throw. */
+export const within = (..._args: unknown[]) => queries;
 export const waitFor = playOnly;
-export const userEvent: Record<string, (...args: unknown[]) => never> = new Proxy({}, { get: () => playOnly });
+export const userEvent = queries;
 export const spyOn = playOnly;

@@ -75,6 +75,17 @@ export interface GeneratedPage {
   editPath?: string;
 }
 
+/** What `pages()` receives. */
+export interface PagesContext {
+  /** The repository root. */
+  root: string;
+  /**
+   * Highlights code with the site's Shiki themes, as Markdown code fences are. Returns the `<code>` element's HTML,
+   * for `<CodeBlock className="shiki" dangerouslySetInnerHTML={{ __html }} />`.
+   */
+  highlight: (code: string, lang: string) => Promise<string>;
+}
+
 export interface DocsConfig {
   /** Id in the project switcher; marks the current project. */
   project: ProjectId;
@@ -95,7 +106,7 @@ export interface DocsConfig {
   sidebar?: 'auto' | SidebarGroup[];
   /** Rendered at `/changelog/`. */
   changelog?: string;
-  pages?: (context: { root: string }) => GeneratedPage[] | Promise<GeneratedPage[]>;
+  pages?: (context: PagesContext) => GeneratedPage[] | Promise<GeneratedPage[]>;
   /** Copied into the output as is; a collision with a generated file fails the build. */
   static?: Array<{ from: string; to: string }>;
   /** Write `llms.txt` (default `true`). */

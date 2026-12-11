@@ -25,13 +25,13 @@ export default {
     ],
   },
   nav: [{ label: 'Changelog', href: '/changelog/' }],
-  pages: () => [
+  pages: async ({ highlight }) => [
     {
       route: '/api/greeting/',
       title: 'Greeting API',
       description: 'A page generated from code.',
       module: 'src/api-page.tsx',
-      props: { name: 'Greeting' },
+      props: { name: 'Greeting', example: await highlight("const greeting = 'hello';", 'ts') },
       sidebar: { group: 'API' },
       toc: [
         { id: 'props', text: 'Props', depth: 2 },

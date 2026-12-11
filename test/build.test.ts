@@ -94,6 +94,22 @@ describe('build', () => {
     expect(html).toMatch(/<link rel="stylesheet" href="\/docs-fixture\/assets\/[^"]+\.css">/);
   });
 
+  test('generated pages can import @getnothing/docs without depending on it', () => {
+    expect(read(based, 'api/greeting/index.html')).toMatch(/<kbd[^>]*>Enter<\/kbd>/);
+  });
+
+  test("pages() can highlight code with the site's Shiki themes", () => {
+    const html = read(based, 'api/greeting/index.html');
+    expect(html).toMatch(/<pre class="nd-code-pre shiki"[^>]*><code><span class="line">/);
+    expect(html).toContain('--shiki-light:');
+  });
+
+  test('Markdown tables scroll in a focusable region', () => {
+    expect(read(based, 'guides/setup/index.html')).toMatch(
+      /<div class="nd-table-scroll" role="region" aria-label="Table" tabindex="0"><table>/,
+    );
+  });
+
   test('keeps raw HTML in Markdown pages', () => {
     const html = read(based, 'guides/setup/index.html');
     expect(html).toContain('<summary>Raw HTML</summary>');
